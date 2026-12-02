@@ -1,4 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Ionicons } from '@expo/vector-icons';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInUp } from 'react-native-reanimated';
@@ -8,13 +10,15 @@ import type { Message } from '../../domain/entities/Message';
 
 interface MessageBubbleProps {
   message: Message;
+  /** Long-press on a message from the other person (used to report it). */
+  onLongPress?: (message: Message) => void;
 }
 
 function formatTime(sentAt: string): string {
   return new Date(sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-export function MessageBubble({ message }: MessageBubbleProps) {
+export function MessageBubble({ message, onLongPress }: MessageBubbleProps) {
   const isMine = message.sender === 'me';
 
   return (
@@ -32,13 +36,26 @@ export function MessageBubble({ message }: MessageBubbleProps) {
           <Text style={styles.textMine}>{message.text}</Text>
         </LinearGradient>
       ) : (
-        <View style={[styles.bubble, styles.bubbleTheirs]}>
+        <Pressable
+          onLongPress={onLongPress ? () => onLongPress(message) : undefined}
+          delayLongPress={350}
+          accessibilityHint={onLongPress ? 'Long press for options, such as reporting this message' : undefined}
+          style={[styles.bubble, styles.bubbleTheirs]}
+        >
           <Text style={styles.textTheirs}>{message.text}</Text>
-        </View>
+        </Pressable>
       )}
-      <Text style={[styles.time, isMine ? styles.timeMine : styles.timeTheirs]}>
-        {formatTime(message.sentAt)}
-      </Text>
+      <View style={[styles.metaRow, isMine ? styles.timeMine : styles.timeTheirs]}>
+        <Text style={styles.time}>{formatTime(message.sentAt)}</Text>
+        {isMine && (
+          <Ionicons
+            name={message.isRead ? 'checkmark-done' : 'checkmark'}
+            size={14}
+            color={message.isRead ? colors.primaryDark : colors.textMuted}
+            accessibilityLabel={message.isRead ? 'Read' : 'Sent'}
+          />
+        )}
+      </View>
     </Animated.View>
   );
 }
@@ -87,13 +104,18 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontSize: 10,
     color: colors.textMuted,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
     marginTop: spacing.xxs,
     marginHorizontal: spacing.xs,
   },
   timeMine: {
-    textAlign: 'right',
+    justifyContent: 'flex-end',
   },
   timeTheirs: {
-    textAlign: 'left',
+    justifyContent: 'flex-start',
   },
 });

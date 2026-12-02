@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -19,8 +19,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { RootStackParamList } from '../../../../app/navigation/types';
-import { EmptyState } from '../../../../shared/components';
+import { ActionSheet, EmptyState } from '../../../../shared/components';
 import { colors, spacing, typography } from '../../../../shared/theme';
+import { BlockDialog, ReportModal } from '../../../safety';
+import type { Message } from '../../domain/entities/Message';
 import { ChatComposer } from '../components/ChatComposer';
 import { MessageBubble } from '../components/MessageBubble';
 import { useConversation } from '../hooks/useConversation';
@@ -34,15 +36,35 @@ export function ChatScreen() {
   const { params } = useRoute<ChatScreenRouteProp>();
   const { profileId, profileName, profilePhoto } = params;
 
-  const { messages, isLoading } = useConversation(profileId);
+  const conversation = useConversation(profileId);
+  const { messages, isLoading, isError, error, refetch } = conversation;
   const sendMessageMutation = useSendMessage(profileId);
-  const listRef = useRef<FlatList>(null);
+  const listRef = useRef<FlatList<Message>>(null);
 
+  const [isMenuVisible, setMenuVisible] = useState(false);
+  const [isBlockVisible, setBlockVisible] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{ messageId?: string } | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
+
+  // Scroll to the bottom only when a newer message arrives — not when older history is
+  // prepended above (that would yank the user away from what they scrolled up to read).
+  const newestId = messages[messages.length - 1]?.id;
   useEffect(() => {
-    if (messages.length > 0) {
+    if (newestId) {
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50);
     }
-  }, [messages.length]);
+  }, [newestId]);
+
+  const handleSend = async (text: string) => {
+    setSendError(null);
+    try {
+      await sendMessageMutation.mutateAsync(text);
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : 'Your message could not be sent.');
+    }
+  };
+
+  const statusLabel = conversation.isOtherPartyOnline ? 'Online now' : conversation.otherPartyLastActiveLabel;
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -61,20 +83,32 @@ export function ChatScreen() {
           <Ionicons name="chevron-back" size={26} color={colors.onPrimary} />
         </Pressable>
 
-        {profilePhoto ? (
-          <Image source={{ uri: profilePhoto }} style={styles.avatar} />
-        ) : (
-          <View style={[styles.avatar, styles.avatarPlaceholder]}>
-            <Ionicons name="person" size={18} color={colors.onPrimary} />
-          </View>
-        )}
+        <View>
+          {profilePhoto ? (
+            <Image source={{ uri: profilePhoto }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarPlaceholder]}>
+              <Ionicons name="person" size={18} color={colors.onPrimary} />
+            </View>
+          )}
+          {conversation.isOtherPartyOnline && <View style={styles.onlineDot} accessibilityLabel="Online" />}
+        </View>
 
         <View style={styles.headerText}>
           <Text style={styles.headerName} numberOfLines={1}>
             {profileName}
           </Text>
-          <Text style={styles.headerStatus}>Active now</Text>
+          {!!statusLabel && <Text style={styles.headerStatus}>{statusLabel}</Text>}
         </View>
+
+        <Pressable
+          onPress={() => setMenuVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Conversation options"
+          hitSlop={8}
+        >
+          <Ionicons name="ellipsis-vertical" size={22} color={colors.onPrimary} />
+        </Pressable>
       </LinearGradient>
 
       <KeyboardAvoidingView
@@ -86,6 +120,14 @@ export function ChatScreen() {
           <View style={styles.centeredState}>
             <ActivityIndicator size="large" color={colors.primary} />
           </View>
+        ) : isError ? (
+          <EmptyState
+            icon="alert-circle"
+            title="Conversation unavailable"
+            subtitle={error instanceof Error ? error.message : 'Please try again.'}
+            actionLabel="Try again"
+            onAction={refetch}
+          />
         ) : messages.length === 0 ? (
           <EmptyState
             icon="chatbubble-ellipses"
@@ -98,16 +140,80 @@ export function ChatScreen() {
             data={messages}
             keyExtractor={(message) => message.id}
             contentContainerStyle={styles.messageList}
-            renderItem={({ item }) => <MessageBubble message={item} />}
+            ListHeaderComponent={
+              conversation.hasMore ? (
+                <Pressable
+                  onPress={conversation.loadOlder}
+                  style={styles.loadOlder}
+                  accessibilityRole="button"
+                  disabled={conversation.isLoadingOlder}
+                >
+                  {conversation.isLoadingOlder ? (
+                    <ActivityIndicator color={colors.primaryDark} />
+                  ) : (
+                    <Text style={styles.loadOlderLabel}>
+                      {conversation.loadOlderError ? 'Couldn’t load — tap to retry' : 'Load earlier messages'}
+                    </Text>
+                  )}
+                </Pressable>
+              ) : null
+            }
+            renderItem={({ item }) => (
+              <MessageBubble message={item} onLongPress={(message) => setReportTarget({ messageId: message.id })} />
+            )}
             showsVerticalScrollIndicator={false}
           />
         )}
 
-        <ChatComposer
-          isSending={sendMessageMutation.isPending}
-          onSend={(text) => sendMessageMutation.mutate(text)}
-        />
+        {sendError && <Text style={styles.sendError}>{sendError}</Text>}
+
+        <ChatComposer isSending={sendMessageMutation.isPending} onSend={handleSend} />
       </KeyboardAvoidingView>
+
+      <ActionSheet
+        visible={isMenuVisible}
+        onClose={() => setMenuVisible(false)}
+        items={[
+          {
+            key: 'profile',
+            icon: 'person-circle-outline',
+            label: 'View profile',
+            onPress: () => navigation.navigate('Profile', { profileId }),
+          },
+          { key: 'report', icon: 'flag-outline', label: 'Report', onPress: () => setReportTarget({}) },
+          {
+            key: 'block',
+            icon: 'ban-outline',
+            label: `Block ${profileName}`,
+            danger: true,
+            onPress: () => setBlockVisible(true),
+          },
+        ]}
+      />
+
+      <ReportModal
+        visible={!!reportTarget}
+        profileId={profileId}
+        profileName={profileName}
+        messageId={reportTarget?.messageId}
+        onClose={() => setReportTarget(null)}
+        onReported={(blocked) => {
+          // The conversation is closed once they're blocked — leave it.
+          if (blocked) {
+            setReportTarget(null);
+            navigation.goBack();
+          }
+        }}
+      />
+
+      <BlockDialog
+        visible={isBlockVisible}
+        profileId={profileId}
+        profileName={profileName}
+        isBlocked={false}
+        onClose={() => setBlockVisible(false)}
+        onChanged={() => navigation.goBack()}
+      />
     </SafeAreaView>
   );
 }
@@ -139,6 +245,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  onlineDot: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 11,
+    height: 11,
+    borderRadius: 6,
+    // Palette is gold/white/black only; the dark gold dot with a white ring reads on the gold header.
+    backgroundColor: colors.primaryDark,
+    borderWidth: 2,
+    borderColor: colors.surface,
+  },
   headerText: {
     flex: 1,
   },
@@ -156,6 +274,23 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  loadOlder: {
+    alignSelf: 'center',
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  loadOlderLabel: {
+    ...typography.caption,
+    color: colors.primaryDark,
+  },
+  sendError: {
+    ...typography.caption,
+    color: colors.danger,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xs,
   },
   messageList: {
     paddingHorizontal: spacing.lg,

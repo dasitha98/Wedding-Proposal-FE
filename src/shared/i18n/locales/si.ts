@@ -26,6 +26,8 @@ const si: Translations = {
     changePassword: 'මුරපදය වෙනස් කරන්න',
     editAccount: 'ගිණුම සංස්කරණය',
     editProfile: 'පැතිකඩ සංස්කරණය',
+    blockedProfiles: 'අවහිර කළ පැතිකඩ',
+    deleteAccount: 'ගිණුම මකන්න',
     discover: 'සොයාගන්න',
     requests: 'ඉල්ලීම්',
     messages: 'පණිවිඩ',
@@ -116,6 +118,8 @@ const si: Translations = {
       resendIn: 'තත්පර {{seconds}}කින් කේතය නැවත එවන්න',
       sending: 'එවමින්…',
       resend: 'කේතය නැවත එවන්න',
+      resetSubtitle:
+        '{{email}} සඳහා ගිණුමක් තිබේ නම්, අපි ඉලක්කම් 6 කේතයක් එවා ඇත. එය මිනිත්තු 5කින් කල් ඉකුත් වේ. එය නොපෙනේ නම් spam ෆෝල්ඩරය පරීක්ෂා කරන්න.',
     },
     resetPassword: {
       title: 'නව මුරපදයක් සකසන්න',
@@ -144,6 +148,21 @@ const si: Translations = {
       successTitle: 'මුරපදය වෙනස් විය',
       successMessage: 'ඔබේ මුරපදය යාවත්කාලීන කර ඇත.',
     },
+    deleteAccount: {
+      title: 'ඔබේ ගිණුම මකන්න',
+      description:
+        'මෙය ඔබේ ගිණුම, පැතිකඩ සහ ඡායාරූප, සම්බන්ධතා, සුරකින ලද පැතිකඩ සහ සියලු සංවාද ස්ථිරවම මකා දමයි. මෙය ආපසු හැරවිය නොහැක.',
+      passwordLabel: 'මුරපදය',
+      passwordPlaceholder: 'තහවුරු කිරීමට ඔබේ මුරපදය ඇතුළත් කරන්න',
+      googleNote: 'ඔබ Google සමඟ පිවිසෙන බැවින් මුරපදයක් අවශ්‍ය නොවේ.',
+      understand: 'මෙය ස්ථිර බව මට වැටහේ',
+      submit: 'මගේ ගිණුම මකන්න',
+      errorConfirm: 'මෙය ස්ථිර බව ඔබට වැටහෙන බව තහවුරු කරන්න.',
+      errorPassword: 'ඔබේ මුරපදය ඇතුළත් කරන්න.',
+      confirmTitle: 'ගිණුම ස්ථිරවම මකන්නද?',
+      confirmMessage: 'ඔබේ සියලු දත්ත වහාම මකා දමනු ලැබේ. ඔබ ඉවත් කරනු ලැබේ.',
+      confirmButton: 'සදහටම මකන්න',
+    },
     account: {
       guestName: 'අමුත්තා',
       editAccount: 'ගිණුම සංස්කරණය',
@@ -152,6 +171,8 @@ const si: Translations = {
       signOut: 'ඉවත් වන්න',
       language: 'භාෂාව',
       upgradeToGold: 'රන් තත්ත්වයට උසස් කරන්න',
+      blockedProfiles: 'අවහිර කළ පැතිකඩ',
+      deleteAccount: 'ගිණුම මකන්න',
     },
     paymentPlans: {
       title: 'ඔබේ සැලැස්ම තෝරන්න',

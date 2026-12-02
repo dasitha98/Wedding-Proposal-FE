@@ -12,6 +12,7 @@ import { requestsApi } from '../../features/requests/data/api/requestsApi';
 import { requestsHttpApi } from '../../features/requests/data/api/requestsHttpApi';
 import { savedApi } from '../../features/saved/data/api/savedApi';
 import { savedHttpApi } from '../../features/saved/data/api/savedHttpApi';
+import { safetyApi } from '../../features/safety/data/api/safetyApi';
 import { languageReducer } from '../../shared/i18n/languageSlice';
 import { dropdownReducer } from '../../shared/state/dropdownSlice';
 import { setStoreRef } from './storeRef';
@@ -44,6 +45,7 @@ export const store = configureStore({
     [requestsHttpApi.reducerPath]: requestsHttpApi.reducer,
     [savedApi.reducerPath]: savedApi.reducer,
     [savedHttpApi.reducerPath]: savedHttpApi.reducer,
+    [safetyApi.reducerPath]: safetyApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(viewerChangeListener.middleware).concat(
@@ -57,7 +59,8 @@ export const store = configureStore({
       requestsApi.middleware,
       requestsHttpApi.middleware,
       savedApi.middleware,
-      savedHttpApi.middleware
+      savedHttpApi.middleware,
+      safetyApi.middleware
     ),
 });
 

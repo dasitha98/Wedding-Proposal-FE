@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import {
   ChangePasswordScreen,
+  DeleteAccountScreen,
   EditAccountScreen,
   ForgotPasswordScreen,
   OtpVerificationScreen,
@@ -14,6 +15,7 @@ import {
 import { DiscoverScreen } from '../../features/discover';
 import { ChatScreen } from '../../features/messages';
 import { EditProfileScreen, ProfileScreen } from '../../features/profile';
+import { BlockedProfilesScreen } from '../../features/safety';
 import { AppHeader } from '../../shared/components';
 import { useAppSelector } from '../store/hooks';
 import { MainTabNavigator } from './MainTabNavigator';
@@ -102,6 +104,12 @@ export function RootNavigator() {
             options={{ title: t('nav.changePassword') }}
           />
           <Stack.Screen name="EditAccount" component={EditAccountScreen} options={{ title: t('nav.editAccount') }} />
+          <Stack.Screen
+            name="BlockedProfiles"
+            component={BlockedProfilesScreen}
+            options={{ title: t('nav.blockedProfiles') }}
+          />
+          <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: t('nav.deleteAccount') }} />
           {justSignedUp && <Stack.Screen name="Main" component={MainTabNavigator} options={{ headerShown: false }} />}
           {!justSignedUp && (
             <Stack.Screen

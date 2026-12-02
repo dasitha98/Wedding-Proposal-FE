@@ -24,6 +24,8 @@ const en = {
     changePassword: 'Change Password',
     editAccount: 'Edit Account',
     editProfile: 'Edit Profile',
+    blockedProfiles: 'Blocked Profiles',
+    deleteAccount: 'Delete Account',
     discover: 'Discover',
     requests: 'Requests',
     messages: 'Messages',
@@ -114,6 +116,8 @@ const en = {
       resendIn: 'Resend code in {{seconds}}s',
       sending: 'Sending…',
       resend: 'Resend code',
+      resetSubtitle:
+        "If an account exists for {{email}}, we've sent it a 6-digit code. It expires in 5 minutes. Check your spam folder if you don't see it.",
     },
     resetPassword: {
       title: 'Set a new password',
@@ -142,6 +146,21 @@ const en = {
       successTitle: 'Password changed',
       successMessage: 'Your password has been updated.',
     },
+    deleteAccount: {
+      title: 'Delete your account',
+      description:
+        'This permanently deletes your account, your profile and photos, your connections, saved profiles and all your conversations. This cannot be undone.',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'Enter your password to confirm',
+      googleNote: 'You sign in with Google, so no password is needed.',
+      understand: 'I understand this is permanent',
+      submit: 'Delete my account',
+      errorConfirm: 'Please confirm that you understand this is permanent.',
+      errorPassword: 'Enter your password.',
+      confirmTitle: 'Delete account permanently?',
+      confirmMessage: 'All of your data will be erased right away. You will be signed out.',
+      confirmButton: 'Delete forever',
+    },
     account: {
       guestName: 'Guest',
       editAccount: 'Edit Account',
@@ -150,6 +169,8 @@ const en = {
       signOut: 'Sign Out',
       language: 'Language',
       upgradeToGold: 'Upgrade to Gold',
+      blockedProfiles: 'Blocked Profiles',
+      deleteAccount: 'Delete Account',
     },
     paymentPlans: {
       title: 'Choose your plan',

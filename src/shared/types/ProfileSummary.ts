@@ -8,4 +8,5 @@ export interface ProfileSummary {
   city: string;
   lastActiveLabel: string;
   isGold: boolean;
+  isOnline: boolean;
 }

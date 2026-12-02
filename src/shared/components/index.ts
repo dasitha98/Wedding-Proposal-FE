@@ -1,5 +1,7 @@
 import { DateOfBirthPicker, Dropdown, TypeToFilterDropdown, TypeToSaveDropdown } from "./dropdowns";
 
+export { ActionSheet } from "./ActionSheet";
+export type { ActionSheetItem } from "./ActionSheet";
 export { AgeRangeSlider } from "./AgeRangeSlider";
 export { AppHeader } from "./AppHeader";
 export { AutoScrollView } from "./AutoScrollView";
@@ -7,6 +9,7 @@ export { Avatar } from "./Avatar";
 export { Badge } from "./Badge";
 export { Checkbox } from "./Checkbox";
 export { Chip } from "./Chip";
+export { ConfirmDialog } from "./ConfirmDialog";
 export { Dropdown };
 export { DateOfBirthPicker };
 export { TypeToFilterDropdown, TypeToSaveDropdown };

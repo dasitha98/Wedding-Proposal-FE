@@ -76,7 +76,7 @@ export function OtpVerificationScreen() {
           <View style={styles.brand}>
             <Ionicons name="shield-checkmark-outline" size={40} color={colors.primary} />
             <Text style={styles.title}>{t('auth.otp.title')}</Text>
-            <Text style={styles.subtitle}>{t('auth.otp.subtitle', { email })}</Text>
+            <Text style={styles.subtitle}>{t('auth.otp.resetSubtitle', { email })}</Text>
           </View>
 
           <OtpInput value={code} onChangeText={setCode} />

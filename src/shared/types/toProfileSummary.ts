@@ -11,5 +11,6 @@ export function toProfileSummary(backend: BackendProfileSummary): ProfileSummary
     city: backend.city,
     lastActiveLabel: backend.lastActiveLabel,
     isGold: backend.isGold,
+    isOnline: backend.isOnline,
   };
 }

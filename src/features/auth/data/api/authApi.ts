@@ -105,6 +105,22 @@ export const authApi = createApi({
       transformErrorResponse: transformApiError,
     }),
 
+    getAccountInfo: builder.query<{ hasPassword: boolean }, void>({
+      query: () => '/users/me',
+      transformResponse: unwrapApiResponse<{ hasPassword: boolean }>,
+      transformErrorResponse: transformApiError,
+    }),
+
+    /** Permanently deletes the signed-in account. `password` is required unless the account
+     * only signs in with Google (getAccountInfo().hasPassword === false). */
+    deleteAccount: builder.mutation<void, { password?: string }>({
+      query: (body) => ({ url: '/users/me/delete', method: 'POST', body }),
+      transformResponse: (response: ApiResponse<undefined>) => {
+        if (!response.success) throw new Error(response.error ?? 'Failed to delete your account.');
+      },
+      transformErrorResponse: transformApiError,
+    }),
+
     googleAuthStart: builder.mutation<{ authorizationUrl: string; state: string }, { redirectUri: string }>({
       query: (body) => ({ url: '/auth/google/start', method: 'POST', body }),
       transformResponse: unwrapApiResponse<{ authorizationUrl: string; state: string }>,
@@ -133,4 +149,6 @@ export const {
   useUpdateAccountMutation,
   useGoogleAuthStartMutation,
   useGoogleAuthCallbackMutation,
+  useGetAccountInfoQuery,
+  useDeleteAccountMutation,
 } = authApi;

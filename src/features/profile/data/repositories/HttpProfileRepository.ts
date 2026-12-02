@@ -17,6 +17,8 @@ function toProfile(response: BackendProfileResponse): Profile {
     age: response.age,
     city: response.city,
     lastActiveLabel: response.lastActiveLabel,
+    isOnline: response.isOnline,
+    isBlocked: response.isBlocked,
     managedBy: response.managedBy,
     isFavourite: response.isFavourite,
     relationshipStatus: response.relationshipStatus,

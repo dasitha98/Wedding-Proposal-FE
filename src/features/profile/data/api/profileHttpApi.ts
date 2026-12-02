@@ -102,6 +102,8 @@ export interface BackendProfileResponse {
   verification: BackendVerification;
   aboutMe: string | null;
   isGold: boolean;
+  isOnline: boolean;
+  isBlocked: boolean;
 }
 
 export interface BackendUpdateProfileRequest {

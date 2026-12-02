@@ -9,4 +9,5 @@ export interface BackendProfileSummary {
   city: string;
   lastActiveLabel: string;
   isGold: boolean;
+  isOnline: boolean;
 }

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import { Avatar } from '../../../../shared/components';
@@ -14,20 +15,33 @@ interface ConversationListItemProps {
 
 export function ConversationListItem({ conversation, onPress }: ConversationListItemProps) {
   const { t } = useTranslation();
-  const { profile, lastMessageText, lastMessageAt, isLastMessageMine, unreadCount } = conversation;
+  const { profile, lastMessageText, lastMessageAt, isLastMessageMine, isLastMessageRead, unreadCount } = conversation;
   const hasUnread = unreadCount > 0;
 
   return (
     <Pressable style={styles.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={profile.name}>
-      <Avatar uri={profile.photo} size={56} />
+      <View>
+        <Avatar uri={profile.photo} size={56} />
+        {profile.isOnline && <View style={styles.onlineDot} accessibilityLabel="Online" />}
+      </View>
 
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>
           {profile.name}
         </Text>
-        <Text style={[styles.preview, hasUnread && styles.previewUnread]} numberOfLines={1}>
-          {isLastMessageMine ? `${t('messagesList.youPrefix')}${lastMessageText}` : lastMessageText}
-        </Text>
+        <View style={styles.previewRow}>
+          {isLastMessageMine && (
+            <Ionicons
+              name={isLastMessageRead ? 'checkmark-done' : 'checkmark'}
+              size={15}
+              color={isLastMessageRead ? colors.primaryDark : colors.textMuted}
+              accessibilityLabel={isLastMessageRead ? 'Read' : 'Sent'}
+            />
+          )}
+          <Text style={[styles.preview, hasUnread && styles.previewUnread]} numberOfLines={1}>
+            {isLastMessageMine ? `${t('messagesList.youPrefix')}${lastMessageText}` : lastMessageText}
+          </Text>
+        </View>
       </View>
 
       <View style={styles.meta}>
@@ -60,7 +74,24 @@ const styles = StyleSheet.create({
     ...typography.bodyStrong,
     color: colors.text,
   },
+  previewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
+  },
+  onlineDot: {
+    position: 'absolute',
+    right: 2,
+    bottom: 2,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.surface,
+  },
   preview: {
+    flexShrink: 1,
     ...typography.body,
     color: colors.textMuted,
   },

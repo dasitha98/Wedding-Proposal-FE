@@ -12,6 +12,10 @@ interface ProfileActionSheetProps {
   profileName: string;
   relationshipStatus: RelationshipStatus;
   verification: Verification;
+  isBlocked: boolean;
+  /** Absent for guests and your own profile — those menu items are then hidden. */
+  onReport?: () => void;
+  onToggleBlock?: () => void;
   onCancelRequest: () => void;
 }
 
@@ -21,6 +25,9 @@ export function ProfileActionSheet({
   profileName,
   relationshipStatus,
   verification,
+  isBlocked,
+  onReport,
+  onToggleBlock,
   onCancelRequest,
 }: ProfileActionSheetProps) {
   const canCancelRequest = relationshipStatus === 'sent' || relationshipStatus === 'pending';
@@ -78,18 +85,16 @@ export function ProfileActionSheet({
             onPress={closeThen(() => Alert.alert('Profile hidden', 'This profile is now hidden from your discovery feed.'))}
           />
 
-          <MenuItem
-            icon="flag-outline"
-            label="Report Profile"
-            onPress={closeThen(() => Alert.alert('Report submitted', 'Thank you, our team will review this profile.'))}
-          />
+          {onReport && <MenuItem icon="flag-outline" label="Report Profile" onPress={closeThen(onReport)} />}
 
-          <MenuItem
-            icon="ban-outline"
-            label="Block Profile"
-            danger
-            onPress={closeThen(() => Alert.alert('Profile blocked', 'You will no longer see this profile.'))}
-          />
+          {onToggleBlock && (
+            <MenuItem
+              icon={isBlocked ? 'lock-open-outline' : 'ban-outline'}
+              label={isBlocked ? 'Unblock Profile' : 'Block Profile'}
+              danger={!isBlocked}
+              onPress={closeThen(onToggleBlock)}
+            />
+          )}
         </View>
       </Pressable>
     </Modal>

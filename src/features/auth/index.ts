@@ -10,3 +10,4 @@ export { ChangePasswordScreen } from './presentation/pages/ChangePasswordScreen'
 export { AccountScreen } from './presentation/pages/AccountScreen';
 export { EditAccountScreen } from './presentation/pages/EditAccountScreen';
 export * from './presentation/state/authSlice';
+export { DeleteAccountScreen } from './presentation/pages/DeleteAccountScreen';

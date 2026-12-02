@@ -72,6 +72,17 @@ export function AccountScreen() {
           label={t('auth.account.upgradeToGold')}
           onPress={() => setPaymentPlansVisible(true)}
         />
+        <MenuRow
+          icon="ban-outline"
+          label={t('auth.account.blockedProfiles')}
+          onPress={() => navigation.navigate('BlockedProfiles')}
+        />
+        <MenuRow
+          icon="trash-outline"
+          label={t('auth.account.deleteAccount')}
+          danger
+          onPress={() => navigation.navigate('DeleteAccount')}
+        />
       </View>
 
       <View style={styles.signOutContainer}>
@@ -97,15 +108,17 @@ function MenuRow({
   icon,
   label,
   onPress,
+  danger = false,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
+  danger?: boolean;
 }) {
   return (
     <Pressable onPress={onPress} style={styles.menuRow} accessibilityRole="button">
-      <Ionicons name={icon} size={20} color={colors.text} />
-      <Text style={styles.menuLabel}>{label}</Text>
+      <Ionicons name={icon} size={20} color={danger ? colors.danger : colors.text} />
+      <Text style={[styles.menuLabel, danger && styles.menuLabelDanger]}>{label}</Text>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} style={styles.menuChevron} />
     </Pressable>
   );
@@ -162,6 +175,9 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text,
     flex: 1,
+  },
+  menuLabelDanger: {
+    color: colors.danger,
   },
   menuChevron: {
     marginLeft: 'auto',

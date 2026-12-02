@@ -30,6 +30,8 @@ import { useCancelRequest } from '../hooks/useCancelRequest';
 import { useFavourite } from '../hooks/useFavourite';
 import { useProfile } from '../hooks/useProfile';
 import { useSendRequest } from '../hooks/useSendRequest';
+import { BlockDialog, ReportModal } from '../../../safety';
+import { BlockedNotice } from '../components/BlockedNotice';
 
 type ProfileScreenRouteProp = RouteProp<RootStackParamList, 'Profile'>;
 type ProfileScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -46,6 +48,8 @@ export function ProfileScreen() {
   const { requireAuth } = useAuthGate();
   const { requireProfile } = useProfileGate();
   const [isMenuVisible, setMenuVisible] = useState(false);
+  const [isReportVisible, setReportVisible] = useState(false);
+  const [isBlockDialogVisible, setBlockDialogVisible] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
 
   // Prev/Next switches profileId via setParams on this same mounted screen (not a fresh
@@ -124,18 +128,22 @@ export function ProfileScreen() {
           </View>
         </ScrollView>
 
-        <ProfileActionBar
-          relationshipStatus={profile.relationshipStatus}
-          isSending={sendRequestMutation.isPending}
-          onSendRequest={() => requireAuth(() => requireProfile(() => sendRequestMutation.mutate()))}
-          onMessage={() =>
-            navigation.navigate('Chat', {
-              profileId,
-              profileName: getFullName(profile),
-              profilePhoto: profile.photos[0]?.uri,
-            })
-          }
-        />
+        {profile.isBlocked ? (
+          <BlockedNotice name={getFullName(profile)} onUnblock={() => setBlockDialogVisible(true)} />
+        ) : (
+          <ProfileActionBar
+            relationshipStatus={profile.relationshipStatus}
+            isSending={sendRequestMutation.isPending}
+            onSendRequest={() => requireAuth(() => requireProfile(() => sendRequestMutation.mutate()))}
+            onMessage={() =>
+              navigation.navigate('Chat', {
+                profileId,
+                profileName: getFullName(profile),
+                profilePhoto: profile.photos[0]?.uri,
+              })
+            }
+          />
+        )}
       </View>
 
       <ProfileActionSheet
@@ -144,7 +152,25 @@ export function ProfileScreen() {
         profileName={getFullName(profile)}
         relationshipStatus={profile.relationshipStatus}
         verification={profile.verification}
+        isBlocked={profile.isBlocked}
+        onReport={() => requireAuth(() => setReportVisible(true))}
+        onToggleBlock={() => requireAuth(() => setBlockDialogVisible(true))}
         onCancelRequest={() => cancelRequestMutation.mutate()}
+      />
+
+      <ReportModal
+        visible={isReportVisible}
+        profileId={profileId}
+        profileName={getFullName(profile)}
+        onClose={() => setReportVisible(false)}
+      />
+
+      <BlockDialog
+        visible={isBlockDialogVisible}
+        profileId={profileId}
+        profileName={getFullName(profile)}
+        isBlocked={profile.isBlocked}
+        onClose={() => setBlockDialogVisible(false)}
       />
     </SafeAreaView>
   );

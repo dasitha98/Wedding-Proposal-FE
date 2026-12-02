@@ -23,6 +23,9 @@ export interface Profile {
   age: number;
   city: string;
   lastActiveLabel: string;
+  isOnline: boolean;
+  /** The viewer has blocked this profile — they can still open it to unblock. */
+  isBlocked: boolean;
   managedBy: ManagedBy | null;
   isFavourite: boolean;
   relationshipStatus: RelationshipStatus;
