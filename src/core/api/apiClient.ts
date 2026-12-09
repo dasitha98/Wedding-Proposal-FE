@@ -86,6 +86,15 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
+type RefreshedTokens = { accessToken: string; refreshToken: string };
+
+/**
+ * The refresh currently in progress, shared by every request that hits a 401 meanwhile. The
+ * server rotates refresh tokens and only honours each one once, so letting two requests
+ * refresh in parallel made the slower one fail and sign the user out.
+ */
+let refreshInFlight: Promise<RefreshedTokens | null> | null = null;
+
 /**
  * Wraps every authenticated request with silent-refresh-on-401. `/auth/*` requests are
  * excluded from the retry (they're either public — login/register/refresh itself — or a
@@ -103,21 +112,30 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
     const refreshToken = (api.getState() as RootState).auth.tokens?.refreshToken;
 
     if (refreshToken) {
-      const refreshResult = await rawBaseQuery(
-        { url: '/auth/refresh', method: 'POST', body: { refreshToken } },
-        api,
-        extraOptions
-      );
-      const refreshBody = refreshResult.data as ApiResponse<{ accessToken: string; refreshToken: string }> | undefined;
+      refreshInFlight ??= (async (): Promise<RefreshedTokens | null> => {
+        const refreshResult = await rawBaseQuery(
+          { url: '/auth/refresh', method: 'POST', body: { refreshToken } },
+          api,
+          extraOptions
+        );
+        const refreshBody = refreshResult.data as ApiResponse<RefreshedTokens> | undefined;
 
-      if (refreshBody?.success && refreshBody.data) {
-        const tokens = { accessToken: refreshBody.data.accessToken, refreshToken: refreshBody.data.refreshToken };
-        api.dispatch(tokensRefreshed(tokens));
-        await secureTokenStorage.saveTokens(tokens);
-        result = await rawBaseQuery(args, api, extraOptions);
-      } else {
+        if (refreshBody?.success && refreshBody.data) {
+          const tokens = { accessToken: refreshBody.data.accessToken, refreshToken: refreshBody.data.refreshToken };
+          api.dispatch(tokensRefreshed(tokens));
+          await secureTokenStorage.saveTokens(tokens);
+          return tokens;
+        }
+
         api.dispatch(sessionExpired());
         await secureTokenStorage.clear();
+        return null;
+      })().finally(() => {
+        refreshInFlight = null;
+      });
+
+      if (await refreshInFlight) {
+        result = await rawBaseQuery(args, api, extraOptions);
       }
     } else {
       api.dispatch(sessionExpired());

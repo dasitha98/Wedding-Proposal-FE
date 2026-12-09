@@ -26,6 +26,9 @@ export function EditAccountScreen() {
   const [firstName, setFirstName] = useState(user?.firstName ?? '');
   const [lastName, setLastName] = useState(user?.lastName ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  // The server asks for the current password before moving the account to a new address.
+  const emailChanged = email.trim().toLowerCase() !== (user?.email ?? '').toLowerCase();
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -39,11 +42,20 @@ export function EditAccountScreen() {
       setError(t('auth.editAccount.errorEmailInvalid'));
       return;
     }
+    if (emailChanged && !currentPassword) {
+      setError(t('auth.editAccount.errorPasswordRequired'));
+      return;
+    }
 
     setIsSubmitting(true);
     try {
       await dispatch(
-        updateAccount({ firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim() })
+        updateAccount({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: email.trim(),
+          ...(emailChanged ? { currentPassword } : {}),
+        })
       ).unwrap();
       Alert.alert(t('auth.editAccount.successTitle'), t('auth.editAccount.successMessage'), [
         { text: t('common.ok'), onPress: () => navigation.goBack() },
@@ -83,6 +95,17 @@ export function EditAccountScreen() {
             placeholder={t('auth.editAccount.emailPlaceholder')}
             keyboardType="email-address"
           />
+
+          {emailChanged && (
+            <AuthTextField
+              label={t('auth.changePassword.currentPasswordLabel')}
+              icon="lock-closed-outline"
+              value={currentPassword}
+              onChangeText={setCurrentPassword}
+              placeholder={t('auth.changePassword.currentPasswordPlaceholder')}
+              secure
+            />
+          )}
 
           {error && <Text style={styles.errorText}>{error}</Text>}
 

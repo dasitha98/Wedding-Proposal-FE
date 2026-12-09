@@ -29,7 +29,7 @@ export function ChangePasswordScreen() {
 
   const handleSubmit = async () => {
     setError(null);
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       setError(t('auth.changePassword.errorPasswordLength'));
       return;
     }

@@ -91,15 +91,17 @@ export const authApi = createApi({
       transformErrorResponse: transformApiError,
     }),
 
-    changePassword: builder.mutation<void, { currentPassword: string; newPassword: string }>({
+    // Changing the password ends every existing session server-side and returns a new one.
+    changePassword: builder.mutation<BackendAuthResponse, { currentPassword: string; newPassword: string }>({
       query: (body) => ({ url: '/auth/change-password', method: 'POST', body }),
-      transformResponse: (response: ApiResponse<undefined>) => {
-        if (!response.success) throw new Error(response.error ?? 'Failed to change password.');
-      },
+      transformResponse: unwrapApiResponse<BackendAuthResponse>,
       transformErrorResponse: transformApiError,
     }),
 
-    updateAccount: builder.mutation<BackendAuthUser, { firstName: string; lastName: string; email: string }>({
+    updateAccount: builder.mutation<
+      BackendAuthUser,
+      { firstName: string; lastName: string; email: string; currentPassword?: string }
+    >({
       query: (body) => ({ url: '/auth/account', method: 'PUT', body }),
       transformResponse: unwrapApiResponse<BackendAuthUser>,
       transformErrorResponse: transformApiError,

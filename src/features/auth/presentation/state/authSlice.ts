@@ -104,14 +104,18 @@ export const signOut = createAsyncThunk<void, void, { state: RootState }>(
   }
 );
 
+// The server signs out every existing session (including this device's old tokens) when the
+// password changes, and hands back a fresh session that must replace the stored one.
 export const changePassword = createAsyncThunk<
-  void,
+  AuthSession,
   { currentPassword: string; newPassword: string },
   { state: RootState }
 >('auth/changePassword', async ({ currentPassword, newPassword }, { getState }) => {
   const { tokens } = getState().auth;
   if (!tokens) throw new Error('You need to be signed in to change your password.');
-  await authRepository.changePassword(tokens.accessToken, currentPassword, newPassword);
+  const session = await authRepository.changePassword(tokens.accessToken, currentPassword, newPassword);
+  await secureTokenStorage.save({ ...session.tokens, user: session.user });
+  return session;
 });
 
 export const updateAccount = createAsyncThunk<AuthUser, UpdateAccountInput, { state: RootState }>(
@@ -167,6 +171,10 @@ const authSlice = createSlice({
         state.user = null;
         state.tokens = null;
         state.justSignedUp = false;
+      })
+      .addCase(changePassword.fulfilled, (state, action) => {
+        state.user = action.payload.user;
+        state.tokens = action.payload.tokens;
       })
       .addCase(updateAccount.fulfilled, (state, action) => {
         state.user = action.payload;

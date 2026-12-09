@@ -32,7 +32,7 @@ export function ResetPasswordScreen() {
 
   const handleSubmit = async () => {
     setError(null);
-    if (password.length < 6) {
+    if (password.length < 8) {
       setError(t('auth.resetPassword.errorPasswordLength'));
       return;
     }

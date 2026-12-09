@@ -40,7 +40,7 @@ export function SignUpScreen() {
       setError(t('auth.signUp.errorFillFields'));
       return;
     }
-    if (password.length < 6) {
+    if (password.length < 8) {
       setError(t('auth.signUp.errorPasswordLength'));
       return;
     }

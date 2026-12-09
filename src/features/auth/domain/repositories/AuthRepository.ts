@@ -17,6 +17,8 @@ export interface UpdateAccountInput {
   firstName: string;
   lastName: string;
   email: string;
+  /** Required by the server when `email` changes. */
+  currentPassword?: string;
 }
 
 export interface AuthRepository {
@@ -41,7 +43,8 @@ export interface AuthRepository {
   verifyPasswordResetOtp(email: string, code: string): Promise<{ resetToken: string }>;
   resetPassword(resetToken: string, newPassword: string): Promise<void>;
 
-  changePassword(accessToken: string, currentPassword: string, newPassword: string): Promise<void>;
+  /** Ends every other session server-side; resolves with the caller's fresh session. */
+  changePassword(accessToken: string, currentPassword: string, newPassword: string): Promise<AuthSession>;
 
   /** Starts a backend-driven Google OIDC Authorization Code + PKCE sign-in: the backend
    * generates and holds the PKCE verifier/nonce server-side and returns the Google

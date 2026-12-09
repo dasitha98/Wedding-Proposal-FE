@@ -68,11 +68,12 @@ export class HttpAuthRepository implements AuthRepository {
     await getDispatch()(authApi.endpoints.resetPassword.initiate({ resetToken, newPassword })).unwrap();
   }
 
-  async changePassword(_accessToken: string, currentPassword: string, newPassword: string): Promise<void> {
+  async changePassword(_accessToken: string, currentPassword: string, newPassword: string): Promise<AuthSession> {
     // Authorization header is injected by apiClient's prepareHeaders from the store's current
     // tokens, so the explicit accessToken parameter (kept for interface parity with the old
     // mock) isn't needed here.
-    await getDispatch()(authApi.endpoints.changePassword.initiate({ currentPassword, newPassword })).unwrap();
+    const response = await getDispatch()(authApi.endpoints.changePassword.initiate({ currentPassword, newPassword })).unwrap();
+    return toAuthSession(response);
   }
 
   async updateAccount(_accessToken: string, input: UpdateAccountInput): Promise<AuthUser> {
