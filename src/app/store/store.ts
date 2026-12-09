@@ -14,6 +14,7 @@ import { requestsHttpApi } from '../../features/requests/data/api/requestsHttpAp
 import { savedApi } from '../../features/saved/data/api/savedApi';
 import { savedHttpApi } from '../../features/saved/data/api/savedHttpApi';
 import { safetyApi } from '../../features/safety/data/api/safetyApi';
+import { subscriptionApi } from '../../features/subscription/data/api/subscriptionApi';
 import { languageReducer } from '../../shared/i18n/languageSlice';
 import { dropdownReducer } from '../../shared/state/dropdownSlice';
 import { setStoreRef } from './storeRef';
@@ -29,6 +30,8 @@ viewerChangeListener.startListening({
     dispatch(discoverHttpApi.util.resetApiState());
     // Notifications belong to the signed-in member.
     dispatch(notificationsApi.util.resetApiState());
+    // So are membership and payments.
+    dispatch(subscriptionApi.util.resetApiState());
   },
 });
 
@@ -50,6 +53,7 @@ export const store = configureStore({
     [savedHttpApi.reducerPath]: savedHttpApi.reducer,
     [safetyApi.reducerPath]: safetyApi.reducer,
     [notificationsApi.reducerPath]: notificationsApi.reducer,
+    [subscriptionApi.reducerPath]: subscriptionApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(viewerChangeListener.middleware).concat(
@@ -65,7 +69,8 @@ export const store = configureStore({
       savedApi.middleware,
       savedHttpApi.middleware,
       safetyApi.middleware,
-      notificationsApi.middleware
+      notificationsApi.middleware,
+      subscriptionApi.middleware
     ),
 });
 

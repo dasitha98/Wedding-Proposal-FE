@@ -21,7 +21,7 @@ import { NotificationListItem } from '../components/NotificationListItem';
 export function NotificationsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { isPaid } = useSubscriptionPrompt();
+  const { isPaid, openCheckout } = useSubscriptionPrompt();
   const { data, isLoading, isError, isFetching, refetch } = useGetNotificationsQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -52,7 +52,10 @@ export function NotificationsScreen() {
   const open = (notification: AppNotification) => {
     // Reading is best-effort: opening the profile shouldn't wait on, or fail with, it.
     if (!notification.isRead) void markRead(notification.id);
-    if (notification.relatedProfileId) {
+    if (notification.type === 'paymentApproved' || notification.type === 'paymentRejected') {
+      // Checkout shows the active membership, or why the payment was rejected.
+      openCheckout();
+    } else if (notification.relatedProfileId) {
       navigation.navigate('Profile', { profileId: notification.relatedProfileId });
     }
   };

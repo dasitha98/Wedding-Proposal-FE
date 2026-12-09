@@ -10,9 +10,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { RootStackParamList } from '../../../../app/navigation/types';
 import { LanguageSelector } from '../../../../shared/components';
 import { colors, radii, spacing, typography } from '../../../../shared/theme';
-import { useMyProfile } from '../../../profile/presentation/hooks/useMyProfile';
 import { GradientButton } from '../components/GradientButton';
-import { PaymentPlansModal } from '../../../subscription';
+import { useSubscriptionPrompt } from '../../../subscription';
 import { signOut } from '../state/authSlice';
 import { useAppDispatch, useAppSelector } from '../../../../app/store/hooks';
 
@@ -23,10 +22,8 @@ export function AccountScreen() {
   const navigation = useNavigation<NavigationProp>();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
-  const fallbackName = user ? `${user.firstName} ${user.lastName}`.trim() : '';
-  const { profile } = useMyProfile(user?.id ?? '', fallbackName);
+  const { isPaid, openCheckout } = useSubscriptionPrompt();
   const [isLanguageSelectorVisible, setLanguageSelectorVisible] = useState(false);
-  const [isPaymentPlansVisible, setPaymentPlansVisible] = useState(false);
 
   const handleSignOut = () => {
     dispatch(signOut());
@@ -68,9 +65,9 @@ export function AccountScreen() {
           onPress={() => setLanguageSelectorVisible(true)}
         />
         <MenuRow
-          icon="star-outline"
-          label={t('auth.account.upgradeToGold')}
-          onPress={() => setPaymentPlansVisible(true)}
+          icon={isPaid ? 'diamond-outline' : 'star-outline'}
+          label={isPaid ? t('subscription.checkout.myMembership') : t('auth.account.upgradeToGold')}
+          onPress={openCheckout}
         />
         <MenuRow
           icon="ban-outline"
@@ -95,11 +92,6 @@ export function AccountScreen() {
       </View>
 
       <LanguageSelector visible={isLanguageSelectorVisible} onClose={() => setLanguageSelectorVisible(false)} />
-      <PaymentPlansModal
-        visible={isPaymentPlansVisible}
-        country={profile?.residency.country}
-        onClose={() => setPaymentPlansVisible(false)}
-      />
     </SafeAreaView>
   );
 }

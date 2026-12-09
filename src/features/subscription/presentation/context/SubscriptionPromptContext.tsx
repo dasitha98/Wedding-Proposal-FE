@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 
 import { useAppSelector } from '../../../../app/store/hooks';
 import { useGetMyProfileQuery } from '../../../profile/data/api/profileApi';
-import { PaymentPlansModal } from '../components/PaymentPlansModal';
+import { CheckoutModal } from '../components/checkout/CheckoutModal';
 import { SubscriptionPromoModal, type SubscriptionPromptReason } from '../components/SubscriptionPromoModal';
 
 interface SubscriptionPromptContextValue {
@@ -10,11 +10,14 @@ interface SubscriptionPromptContextValue {
   isPaid: boolean;
   /** Opens the subscription promo; "Subscribe Now" continues to the plan picker. */
   promptSubscription: (reason: SubscriptionPromptReason) => void;
+  /** Opens checkout directly (e.g. from the account menu or a payment notification); it
+   * resumes a payment in progress or shows an active membership. */
+  openCheckout: () => void;
 }
 
 const SubscriptionPromptContext = createContext<SubscriptionPromptContextValue | null>(null);
 
-type Step = { kind: 'closed' } | { kind: 'promo'; reason: SubscriptionPromptReason } | { kind: 'plans' };
+type Step = { kind: 'closed' } | { kind: 'promo'; reason: SubscriptionPromptReason } | { kind: 'checkout' };
 
 /**
  * One app-wide place that owns the subscription upsell, so every locked surface (profile
@@ -35,9 +38,11 @@ export function SubscriptionPromptProvider({ children }: { children: ReactNode }
     setStep({ kind: 'promo', reason });
   }, []);
 
+  const openCheckout = useCallback(() => setStep({ kind: 'checkout' }), []);
+
   const value = useMemo(
-    () => ({ isPaid: myProfile?.isGold ?? false, promptSubscription }),
-    [myProfile?.isGold, promptSubscription]
+    () => ({ isPaid: myProfile?.isGold ?? false, promptSubscription, openCheckout }),
+    [myProfile?.isGold, promptSubscription, openCheckout]
   );
 
   const close = () => setStep({ kind: 'closed' });
@@ -48,10 +53,10 @@ export function SubscriptionPromptProvider({ children }: { children: ReactNode }
       <SubscriptionPromoModal
         visible={step.kind === 'promo'}
         reason={step.kind === 'promo' ? step.reason : 'lockedContent'}
-        onSubscribe={() => setStep({ kind: 'plans' })}
+        onSubscribe={openCheckout}
         onClose={close}
       />
-      <PaymentPlansModal visible={step.kind === 'plans'} country={myProfile?.residency.country} onClose={close} />
+      <CheckoutModal visible={step.kind === 'checkout'} onClose={close} />
     </SubscriptionPromptContext.Provider>
   );
 }

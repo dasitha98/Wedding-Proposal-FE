@@ -14,7 +14,12 @@ const ICONS: Record<NotificationType, IconName> = {
   requestAccepted: 'checkmark-circle',
   requestDeclined: 'close-circle',
   profileViewed: 'eye',
+  paymentApproved: 'diamond',
+  paymentRejected: 'alert-circle',
 };
+
+/** Shown on the muted (grey) background rather than gold. */
+const MUTED: ReadonlySet<NotificationType> = new Set(['requestDeclined', 'paymentRejected']);
 
 interface NotificationListItemProps {
   notification: AppNotification;
@@ -35,8 +40,12 @@ export function NotificationListItem({ notification, isPaid, onPress }: Notifica
       accessibilityRole="button"
       accessibilityState={{ selected: !isRead }}
     >
-      <View style={[styles.icon, type === 'requestDeclined' && styles.iconMuted]}>
-        <Ionicons name={ICONS[type]} size={20} color={type === 'requestDeclined' ? colors.textMuted : colors.onPrimary} />
+      <View style={[styles.icon, MUTED.has(type) && styles.iconMuted]}>
+        <Ionicons
+          name={ICONS[type]}
+          size={20}
+          color={type === 'paymentRejected' ? colors.danger : MUTED.has(type) ? colors.textMuted : colors.onPrimary}
+        />
       </View>
       <View style={styles.text}>
         <Text style={styles.title}>{t(`notifications.types.${type}.title`)}</Text>
