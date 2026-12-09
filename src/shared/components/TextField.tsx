@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { type KeyboardTypeOptions, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { colors, radii, spacing, typography } from '../theme';
 import { openIdChanged } from '../state/dropdownSlice';
@@ -11,6 +11,7 @@ interface TextFieldProps {
   onChangeText: (value: string) => void;
   multiline?: boolean;
   numberOfLines?: number;
+  keyboardType?: KeyboardTypeOptions;
 }
 
 export function TextField({
@@ -20,6 +21,7 @@ export function TextField({
   onChangeText,
   multiline = false,
   numberOfLines,
+  keyboardType,
 }: TextFieldProps) {
   const dispatch = useAppDispatch();
   const setOpenId = (id: string | null) => dispatch(openIdChanged(id));
@@ -37,6 +39,7 @@ export function TextField({
         autoCorrect={false}
         multiline={multiline}
         numberOfLines={numberOfLines}
+        keyboardType={keyboardType}
         textAlignVertical={multiline ? 'top' : 'center'}
       />
     </View>

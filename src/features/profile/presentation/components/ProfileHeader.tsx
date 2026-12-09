@@ -13,13 +13,15 @@ import {
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, radii, spacing, typography } from '../../../../shared/theme';
 import type { ManagedBy } from '../../domain/entities/ProfileEnums';
 import type { ProfilePhoto } from '../../domain/entities/Profile';
+import type { AccessState } from '../../domain/entities/ProfileAccess';
+import { LockedPhotoSlide } from './LockedPhotoSlide';
 import { ProfileHeaderInfo } from './ProfileHeaderInfo';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -27,6 +29,10 @@ const GALLERY_HEIGHT = 460;
 
 interface ProfileHeaderProps {
   photos: ProfilePhoto[];
+  /** Private photos withheld from the viewer, shown as locked slides after the visible ones. */
+  lockedPhotoCount: number;
+  lockedPhotosState: AccessState;
+  onUnlockPhotos: () => void;
   name: string;
   age: number;
   heightLabel: string;
@@ -49,6 +55,9 @@ interface ProfileHeaderProps {
 
 export function ProfileHeader({
   photos,
+  lockedPhotoCount,
+  lockedPhotosState,
+  onUnlockPhotos,
   name,
   age,
   heightLabel,
@@ -68,9 +77,13 @@ export function ProfileHeader({
   onPrevious,
   onNext,
 }: ProfileHeaderProps) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [activeIndex, setActiveIndex] = useState(0);
-  const hasPhotos = photos.length > 0;
+  // Every gallery page: the visible photos, then one locked slide per withheld private photo.
+  const slideCount = photos.length + lockedPhotoCount;
+  const hasPhotos = slideCount > 0;
+  const slideKeys = Array.from({ length: slideCount }, (_, index) => photos[index]?.uri ?? `locked-${index}`);
   const scrollX = useRef(new Animated.Value(0)).current;
 
   const handleScroll = Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
@@ -93,7 +106,7 @@ export function ProfileHeader({
         <Animated.ScrollView
           horizontal
           pagingEnabled
-          scrollEnabled={photos.length > 1}
+          scrollEnabled={slideCount > 1}
           showsHorizontalScrollIndicator={false}
           onScroll={handleScroll}
           scrollEventThrottle={16}
@@ -103,14 +116,22 @@ export function ProfileHeader({
             <View key={photo.uri + index} style={styles.photo}>
               <Image source={{ uri: photo.uri }} style={styles.photo} resizeMode="cover" />
               {photo.isBlurred && (
-                <BlurView intensity={80} tint="dark" style={StyleSheet.absoluteFill}>
-                  <View style={styles.blurredBadge}>
-                    <Ionicons name="eye-off" size={16} color={colors.textInverse} />
-                    <Text style={styles.blurredBadgeText}>Blurred by owner</Text>
-                  </View>
-                </BlurView>
+                <View style={styles.privateBadge}>
+                  <Ionicons name="lock-open" size={12} color={colors.textInverse} />
+                  <Text style={styles.privateBadgeText}>{t('profileView.photos.private')}</Text>
+                </View>
               )}
             </View>
+          ))}
+          {Array.from({ length: lockedPhotoCount }, (_, index) => (
+            <LockedPhotoSlide
+              key={`locked-${index}`}
+              width={SCREEN_WIDTH}
+              height={GALLERY_HEIGHT}
+              state={lockedPhotosState}
+              lockedCount={lockedPhotoCount}
+              onUnlock={onUnlockPhotos}
+            />
           ))}
         </Animated.ScrollView>
       ) : (
@@ -122,9 +143,9 @@ export function ProfileHeader({
       <LinearGradient colors={colors.gradients.card} style={styles.bottomGradient} pointerEvents="none" />
       <View style={styles.topGradient} pointerEvents="none" />
 
-      {photos.length > 1 && (
+      {slideCount > 1 && (
         <View style={[styles.segments, { top: insets.top + spacing.sm }]} pointerEvents="none">
-          {photos.map((photo, index) => {
+          {slideKeys.map((key, index) => {
             const fillWidth = scrollX.interpolate({
               inputRange: [(index - 1) * SCREEN_WIDTH, index * SCREEN_WIDTH],
               outputRange: ['0%', '100%'],
@@ -132,7 +153,7 @@ export function ProfileHeader({
             });
 
             return (
-              <View key={photo.uri + index} style={styles.segmentTrack}>
+              <View key={key} style={styles.segmentTrack}>
                 <Animated.View style={[styles.segmentFill, { width: fillWidth }]} />
               </View>
             );
@@ -146,11 +167,11 @@ export function ProfileHeader({
         </Pressable>
 
         <View style={styles.topBarRight}>
-          {photos.length > 1 && (
-            <View style={styles.photoCountBadge} accessibilityLabel={`Photo ${activeIndex + 1} of ${photos.length}`}>
+          {slideCount > 1 && (
+            <View style={styles.photoCountBadge} accessibilityLabel={`Photo ${activeIndex + 1} of ${slideCount}`}>
               <Ionicons name="images" size={13} color={colors.textInverse} />
               <Text style={styles.photoCountText}>
-                {activeIndex + 1}/{photos.length}
+                {activeIndex + 1}/{slideCount}
               </Text>
             </View>
           )}
@@ -245,13 +266,19 @@ const styles = StyleSheet.create({
     width: SCREEN_WIDTH,
     height: GALLERY_HEIGHT,
   },
-  blurredBadge: {
-    flex: 1,
+  privateBadge: {
+    position: 'absolute',
+    right: spacing.lg,
+    bottom: 140,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(0,0,0,0.45)',
   },
-  blurredBadgeText: {
+  privateBadgeText: {
     ...typography.caption,
     color: colors.textInverse,
   },

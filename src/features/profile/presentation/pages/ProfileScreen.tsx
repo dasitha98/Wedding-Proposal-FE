@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { RootStackParamList } from '../../../../app/navigation/types';
 import { useAuthGate } from '../../../auth';
-import { EmptyState } from '../../../../shared/components';
+import { EmptyState, Section } from '../../../../shared/components';
+import { LockedContentCard, useSubscriptionPrompt } from '../../../subscription';
 import { colors, spacing } from '../../../../shared/theme';
 import { instantScrollToTop } from '../../../../shared/utils/instantScrollToTop';
 import { getFullName } from '../../domain/entities/Profile';
 import { useProfileGate } from '../context/ProfileGateContext';
 import { AboutMeSection } from '../components/AboutMeSection';
 import { BasicInfoSection } from '../components/BasicInfoSection';
+import { ContactSection } from '../components/ContactSection';
 import { EducationSection } from '../components/EducationSection';
 import { ProfessionSection } from '../components/ProfessionSection';
 import { FamilySection } from '../components/FamilySection';
@@ -45,7 +48,9 @@ export function ProfileScreen() {
   const sendRequestMutation = useSendRequest(profileId);
   const cancelRequestMutation = useCancelRequest(profileId);
   const favouriteMutation = useFavourite(profileId);
+  const { t } = useTranslation();
   const { requireAuth } = useAuthGate();
+  const { isPaid, promptSubscription } = useSubscriptionPrompt();
   const { requireProfile } = useProfileGate();
   const [isMenuVisible, setMenuVisible] = useState(false);
   const [isReportVisible, setReportVisible] = useState(false);
@@ -61,6 +66,17 @@ export function ProfileScreen() {
 
   const currentIndex = profileIds?.indexOf(profileId) ?? -1;
   const canShowNavigation = !!profileIds && profileIds.length > 1 && currentIndex >= 0;
+
+  // A free member gets the upsell right after a successful send (use cases 3 and 4): their
+  // request is pending, but seeing the response and talking needs a subscription.
+  const handleSendRequest = async () => {
+    try {
+      await sendRequestMutation.mutateAsync();
+      if (!isPaid) promptSubscription('requestSent');
+    } catch (err) {
+      Alert.alert(t('profileView.errors.sendRequestTitle'), err instanceof Error ? err.message : t('common.genericError'));
+    }
+  };
 
   const goToProfile = (index: number) => {
     if (!profileIds) return;
@@ -95,6 +111,9 @@ export function ProfileScreen() {
         <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
           <ProfileHeader
             photos={profile.photos}
+            lockedPhotoCount={profile.lockedPhotoCount}
+            lockedPhotosState={profile.access.privatePhotos}
+            onUnlockPhotos={() => requireAuth(() => promptSubscription('lockedContent'))}
             name={getFullName(profile)}
             age={profile.age}
             heightLabel={profile.basicInfo.heightLabel}
@@ -118,11 +137,27 @@ export function ProfileScreen() {
           <View style={styles.content}>
             <AboutMeSection aboutMe={profile.aboutMe} />
             <BasicInfoSection basicInfo={profile.basicInfo} />
+            <ContactSection
+              state={profile.access.contact}
+              phoneNumber={profile.contactPhoneNumber}
+              onSubscribe={() => requireAuth(() => promptSubscription('lockedContent'))}
+            />
             <EducationSection education={profile.education} />
             <ProfessionSection profession={profile.profession} />
             <ResidencySection residency={profile.residency} />
-            <FamilySection family={profile.family} />
-            <OtherDetailsSection assets={profile.assets} lifestyle={profile.lifestyle} />
+            {profile.family && <FamilySection family={profile.family} />}
+            {profile.assets && profile.lifestyle && (
+              <OtherDetailsSection assets={profile.assets} lifestyle={profile.lifestyle} />
+            )}
+            {profile.access.details !== 'unlocked' && (
+              <Section title={t('profileView.lockedDetails.title')}>
+                <LockedContentCard
+                  state={profile.access.details}
+                  subject="details"
+                  onSubscribe={() => requireAuth(() => promptSubscription('lockedContent'))}
+                />
+              </Section>
+            )}
             <HobbiesSection hobbies={profile.hobbies} />
             <InterestsSection interests={profile.interests} />
           </View>
@@ -134,13 +169,16 @@ export function ProfileScreen() {
           <ProfileActionBar
             relationshipStatus={profile.relationshipStatus}
             isSending={sendRequestMutation.isPending}
-            onSendRequest={() => requireAuth(() => requireProfile(() => sendRequestMutation.mutate()))}
+            onSendRequest={() => requireAuth(() => requireProfile(() => void handleSendRequest()))}
+            isMessagingLocked={profile.access.messaging === 'subscriptionRequired'}
             onMessage={() =>
-              navigation.navigate('Chat', {
-                profileId,
-                profileName: getFullName(profile),
-                profilePhoto: profile.photos[0]?.uri,
-              })
+              profile.access.messaging === 'subscriptionRequired'
+                ? promptSubscription('messaging')
+                : navigation.navigate('Chat', {
+                    profileId,
+                    profileName: getFullName(profile),
+                    profilePhoto: profile.photos[0]?.uri,
+                  })
             }
           />
         )}

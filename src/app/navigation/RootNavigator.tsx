@@ -14,6 +14,7 @@ import {
 } from '../../features/auth';
 import { DiscoverScreen } from '../../features/discover';
 import { ChatScreen } from '../../features/messages';
+import { NotificationsScreen } from '../../features/notifications';
 import { EditProfileScreen, ProfileScreen } from '../../features/profile';
 import { BlockedProfilesScreen } from '../../features/safety';
 import { AppHeader } from '../../shared/components';
@@ -110,6 +111,7 @@ export function RootNavigator() {
             options={{ title: t('nav.blockedProfiles') }}
           />
           <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: t('nav.deleteAccount') }} />
+          <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: t('nav.notifications') }} />
           {justSignedUp && <Stack.Screen name="Main" component={MainTabNavigator} options={{ headerShown: false }} />}
           {!justSignedUp && (
             <Stack.Screen

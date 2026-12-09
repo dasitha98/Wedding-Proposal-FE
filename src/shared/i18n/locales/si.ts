@@ -2,6 +2,7 @@ import type { Translations } from './en';
 
 const si: Translations = {
   common: {
+    close: 'වසන්න',
     ok: 'හරි',
     cancel: 'අවලංගු කරන්න',
     back: 'ආපසු',
@@ -19,6 +20,7 @@ const si: Translations = {
     subtitle: 'ඔබට මෙය ඕනෑම වේලාවක ගිණුමෙන් වෙනස් කළ හැක.',
   },
   nav: {
+    notifications: 'දැනුම්දීම්',
     forgotPassword: 'මුරපදය අමතකද',
     verifyCode: 'කේතය තහවුරු කරන්න',
     resetPassword: 'මුරපදය යළි සකසන්න',
@@ -34,6 +36,7 @@ const si: Translations = {
     saved: 'සුරැකි',
   },
   requests: {
+    subscribeToViewResponse: 'ප්‍රතිචාරය බැලීමට දායක වන්න',
     tabsSent: 'යවන ලද',
     tabsReceived: 'ලැබුණු',
     status: {
@@ -54,6 +57,9 @@ const si: Translations = {
     errorSubtitle: 'යමක් වැරදුණා. නැවත උත්සාහ කරන්න.',
   },
   messagesList: {
+    lockedPreview: 'නව පණිවිඩයක් · කියවීමට දායක වන්න',
+    lockedTitle: 'පණිවිඩ Gold සාමාජිකයින් සඳහා පමණි',
+    lockedSubtitle: '{{name}} සමඟ පණිවිඩ කියවීමට සහ පිළිතුරු දීමට දායක වන්න.',
     youPrefix: 'ඔබ: ',
     emptyTitle: 'තවම සංවාද නැත',
     emptySubtitle: 'කතාබහ අරඹන්න යමෙකු සමඟ සම්බන්ධ වන්න.',
@@ -213,6 +219,12 @@ const si: Translations = {
     },
   },
   editProfile: {
+    contact: {
+      phoneLabel: 'සම්බන්ධතා අංකය',
+      phonePlaceholder: 'උදා. +94 77 123 4567',
+      showToConnections: 'මා සම්බන්ධ වන අයට මගේ අංකය පෙන්වන්න',
+      hint: 'ඔබගේ ඉල්ලීම් පිළිබඳ SMS දැනුම්දීම් සඳහා භාවිතා වේ. සම්බන්ධ වීමට පෙර කිසිවිටෙක පෙන්වන්නේ නැත.',
+    },
     hero: {
       title: 'අපි ඔබේ පැතිකඩ සකසමු',
     },
@@ -346,6 +358,23 @@ const si: Translations = {
     },
   },
   profileView: {
+    contact: {
+      title: 'සම්බන්ධතා',
+      call: '{{phoneNumber}} අමතන්න',
+    },
+    photos: {
+      private: 'පුද්ගලික',
+      lockedTitle_one: 'පුද්ගලික ඡායාරූප {{count}}',
+      lockedTitle_other: 'පුද්ගලික ඡායාරූප {{count}}',
+      lockedSubscribe: 'මෙම සාමාජිකයා පුද්ගලිකව තබා ඇති ඡායාරූප බැලීමට Gold සඳහා දායක වන්න.',
+      lockedConnect: 'ඔබ සම්බන්ධ වූ පසු දැකිය හැක.',
+    },
+    lockedDetails: {
+      title: 'පවුල සහ ජීවන රටාව',
+    },
+    errors: {
+      sendRequestTitle: 'ඉල්ලීම යැවුණේ නැත',
+    },
     sections: {
       basic: 'මූලික',
       education: 'අධ්‍යාපනය',
@@ -369,6 +398,7 @@ const si: Translations = {
       managedByGuardian: 'භාරකරු විසින් කළමනාකරණය',
     },
     actionBar: {
+      subscribeToMessage: 'පණිවිඩ යැවීමට දායක වන්න',
       message: 'පණිවිඩය',
       sendRequest: 'ඉල්ලීම යවන්න',
       requestSent: 'ඉල්ලීම යවා ඇත',
@@ -406,6 +436,69 @@ const si: Translations = {
       cigarettesAlcohol: 'දුම්පානය සහ මධ්‍යසාර',
       no: 'නැත',
       smokingAlcoholFormat: 'දුම්පානය: {{smoking}}, මධ්‍යසාර: {{alcohol}}',
+    },
+  },
+  subscription: {
+    promo: {
+      requestSent: 'ඉල්ලීම සාර්ථකව යවන ලදී',
+      title: {
+        requestSent: 'ඔවුන්ගේ පිළිතුර මග හරින්න එපා',
+        lockedContent: 'සම්පූර්ණ පැතිකඩ විවෘත කරන්න',
+        messaging: 'සංවාදය අරඹන්න',
+      },
+      subtitle: {
+        requestSent: 'ඔවුන්ගේ ප්‍රතිචාරය බැලීමට සහ ඔවුන් පිළිගත් වහාම සම්බන්ධ වීමට Gold වන්න.',
+        lockedContent: 'සම්බන්ධතාවයක් බෙදාගන්නා සියල්ල Gold සාමාජිකයින්ට පෙනේ.',
+        messaging: 'Gold සාමාජිකයින්ට ඔවුන්ගේ සම්බන්ධතා සමඟ පණිවිඩ කියවීමට සහ යැවීමට හැකිය.',
+      },
+      benefits: {
+        responses: 'ඔබගේ ඉල්ලීම්වලට ප්‍රතිචාර බලන්න',
+        profiles: 'සම්පූර්ණ පැතිකඩ සහ පුද්ගලික ඡායාරූප විවෘත කරන්න',
+        contact: 'ඔබගේ සම්බන්ධතාවල සම්බන්ධතා විස්තර බලන්න',
+        messaging: 'ඔබ සම්බන්ධ වන අයට පණිවිඩ යවන්න',
+        matchmaking: 'වාරික ගැළපීම් සමඟ පළමුව කැපී පෙනෙන්න',
+      },
+      subscribeNow: 'දැන් දායක වන්න',
+      maybeLater: 'පසුව',
+    },
+    locked: {
+      unlockCta: 'විවෘත කිරීමට දායක වන්න',
+      connectionRequired: {
+        details: 'ඔබ සම්බන්ධ වූ පසු පවුල් සහ ජීවන රටා විස්තර දැකිය හැක.',
+        photos: 'ඔබ සම්බන්ධ වූ පසු පුද්ගලික ඡායාරූප දැකිය හැක.',
+        contact: 'ඔබ සම්බන්ධ වූ පසු සම්බන්ධතා අංකය දැකිය හැක.',
+        messaging: 'ඔබ සම්බන්ධ වූ පසු පණිවිඩ යැවිය හැක.',
+      },
+      notShared: {
+        details: 'මෙම සාමාජිකයා මෙම විස්තර බෙදාගෙන නැත.',
+        photos: 'මෙම සාමාජිකයා මෙම ඡායාරූප බෙදාගෙන නැත.',
+        contact: 'මෙම සාමාජිකයා සම්බන්ධතා අංකයක් බෙදාගෙන නැත.',
+        messaging: 'පණිවිඩ යැවීම ලබා ගත නොහැක.',
+      },
+      subscriptionRequired: {
+        details: { title: 'පවුල සහ ජීවන රටාව අගුළු දමා ඇත', message: 'පවුල, ජීවන රටාව සහ වත්කම් විස්තර බැලීමට Gold සඳහා දායක වන්න.' },
+        photos: { title: 'පුද්ගලික ඡායාරූප අගුළු දමා ඇත', message: 'පුද්ගලික ඡායාරූප බැලීමට Gold සඳහා දායක වන්න.' },
+        contact: { title: 'සම්බන්ධතා අංකය අගුළු දමා ඇත', message: 'ඔබගේ සම්බන්ධතාවල අංකය බැලීමට Gold සඳහා දායක වන්න.' },
+        messaging: { title: 'පණිවිඩ අගුළු දමා ඇත', message: 'ඔබගේ සම්බන්ධතාවලට පණිවිඩ යැවීමට Gold සඳහා දායක වන්න.' },
+      },
+    },
+  },
+  notifications: {
+    title: 'දැනුම්දීම්',
+    bell: 'දැනුම්දීම්',
+    bellWithCount: 'දැනුම්දීම්, නොකියවූ {{count}}',
+    unread: 'නොකියවූ',
+    markAllRead: 'සියල්ල කියවූ ලෙස සලකුණු කරන්න',
+    errorTitle: 'දැනුම්දීම් පූරණය කළ නොහැකි විය',
+    tryAgain: 'නැවත උත්සාහ කරන්න',
+    emptyTitle: 'නව කිසිවක් නැත',
+    emptySubtitle: 'ඉල්ලීම්, ප්‍රතිචාර සහ පැතිකඩ බැලීම් මෙහි පෙන්වනු ඇත.',
+    types: {
+      requestReceived: { title: 'නව ඉල්ලීමක්', body: 'ඔබට නව සම්බන්ධතා ඉල්ලීමක් ලැබී ඇත.' },
+      requestAccepted: { title: 'ඉල්ලීම පිළිගන්නා ලදී', body: 'ඔබගේ ඉල්ලීම පිළිගෙන ඇත. ඔබ දැන් මෙම පැතිකඩ සමඟ සම්බන්ධයි.' },
+      requestAcceptedUnpaid: { title: 'ඉල්ලීම පිළිගන්නා ලදී', body: 'ඔබගේ ඉල්ලීම පිළිගෙන ඇත. ප්‍රතිචාරය බැලීමට සහ මෙම පුද්ගලයා සම්බන්ධ කර ගැනීමට දායක වන්න.' },
+      requestDeclined: { title: 'ඉල්ලීම ප්‍රතික්ෂේප විය', body: 'ඔබගේ ඉල්ලීම ප්‍රතික්ෂේප කරන ලදී.' },
+      profileViewed: { title: 'පැතිකඩ බලන ලදී', body: 'ඔබ ඉල්ලීමක් යැවූ අයෙකු ඔබගේ පැතිකඩ බැලුවේය.' },
     },
   },
   enums: {

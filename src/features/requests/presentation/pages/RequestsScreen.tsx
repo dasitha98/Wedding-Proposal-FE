@@ -16,6 +16,7 @@ import { useDeclineRequest } from '../hooks/useDeclineRequest';
 import { useReceivedRequests } from '../hooks/useReceivedRequests';
 import { useSentRequests } from '../hooks/useSentRequests';
 import { RequestListItem } from '../components/RequestListItem';
+import { useSubscriptionPrompt } from '../../../subscription';
 import { SegmentedTabs } from '../components/SegmentedTabs';
 
 type Tab = 'sent' | 'received';
@@ -28,6 +29,7 @@ export function RequestsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [tab, setTab] = useState<Tab>('received');
+  const { isPaid, promptSubscription } = useSubscriptionPrompt();
 
   const sent = useSentRequests();
   const received = useReceivedRequests();
@@ -109,6 +111,7 @@ export function RequestsScreen() {
               onAccept={() => handleAccept(item)}
               onDecline={() => handleDecline(item)}
               onCancel={() => handleCancel(item)}
+              onSubscribe={isPaid ? undefined : () => promptSubscription('lockedContent')}
             />
           )}
         />

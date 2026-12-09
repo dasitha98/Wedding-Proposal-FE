@@ -1,6 +1,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 
 import { baseQueryWithReauth, unwrapApiResponse } from '../../../../core/api/apiClient';
+import type { AccessState } from '../../domain/entities/ProfileAccess';
 import type {
   AssetsStatus,
   EducationStatus,
@@ -18,6 +19,21 @@ import type {
 export interface BackendPhoto {
   uri: string;
   isBlurred: boolean;
+}
+
+/** A photo as viewed: a private photo the viewer may not see arrives locked, with no uri. */
+export interface BackendViewedPhoto {
+  uri: string | null;
+  isBlurred: boolean;
+  isLocked: boolean;
+}
+
+export interface BackendProfileAccess {
+  viewerIsPaid: boolean;
+  details: AccessState;
+  privatePhotos: AccessState;
+  contact: AccessState;
+  messaging: AccessState;
 }
 
 export interface BackendBasicInfo {
@@ -83,7 +99,7 @@ export interface BackendProfileResponse {
   userId: string;
   firstName: string;
   lastName: string;
-  photos: BackendPhoto[];
+  photos: BackendViewedPhoto[];
   age: number;
   city: string;
   lastActiveLabel: string;
@@ -94,9 +110,9 @@ export interface BackendProfileResponse {
   education: BackendEducation;
   profession: BackendProfession;
   residency: BackendResidency;
-  family: BackendFamily;
-  lifestyle: BackendLifestyle;
-  assets: BackendAssets;
+  family: BackendFamily | null;
+  lifestyle: BackendLifestyle | null;
+  assets: BackendAssets | null;
   hobbies: string[];
   interests: string[];
   verification: BackendVerification;
@@ -104,6 +120,9 @@ export interface BackendProfileResponse {
   isGold: boolean;
   isOnline: boolean;
   isBlocked: boolean;
+  contactPhoneNumber: string | null;
+  showContactToConnections: boolean | null;
+  access: BackendProfileAccess;
 }
 
 export interface BackendUpdateProfileRequest {
@@ -127,6 +146,7 @@ export interface BackendUpdateProfileRequest {
   };
   lifestyle?: Partial<BackendLifestyle>;
   assets?: Partial<BackendAssets>;
+  contact?: { phoneNumber?: string; showToConnections?: boolean };
 }
 
 export const profileHttpApi = createApi({

@@ -23,6 +23,8 @@ export interface MyProfileUpdateInput {
   family?: Partial<Pick<Family, 'fatherOccupation' | 'motherOccupation' | 'siblingCount' | 'siblings'>>;
   lifestyle?: Partial<Lifestyle>;
   assets?: Partial<Assets>;
+  /** An empty phoneNumber removes it. */
+  contact?: { phoneNumber?: string; showToConnections?: boolean };
 }
 
 export interface ProfileRepository {

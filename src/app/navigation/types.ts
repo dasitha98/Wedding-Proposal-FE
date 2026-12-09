@@ -18,4 +18,5 @@ export type RootStackParamList = AuthStackParamList & {
   EditProfile: { onboarding?: boolean } | undefined;
   BlockedProfiles: undefined;
   DeleteAccount: undefined;
+  Notifications: undefined;
 };

@@ -7,4 +7,6 @@ export interface ConnectionRequest {
   profile: ProfileSummary;
   status: ConnectionRequestStatus;
   createdAt: string;
+  /** The message the request carries (currently always the default greeting). */
+  message: string;
 }

@@ -10,6 +10,7 @@ import { EmptyState } from '../../../../shared/components';
 import { colors, radii, spacing } from '../../../../shared/theme';
 import { useConversations } from '../hooks/useConversations';
 import { ConversationListItem } from '../components/ConversationListItem';
+import { useSubscriptionPrompt } from '../../../subscription';
 
 function SkeletonRow() {
   return <View style={styles.skeletonRow} />;
@@ -17,6 +18,7 @@ function SkeletonRow() {
 
 export function MessagesScreen() {
   const { t } = useTranslation();
+  const { promptSubscription } = useSubscriptionPrompt();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { conversations, isLoading, isError, isFetching, refetch } = useConversations();
 
@@ -53,7 +55,9 @@ export function MessagesScreen() {
             <ConversationListItem
               conversation={item}
               onPress={() =>
-                navigation.navigate('Chat', {
+                item.isLocked
+                  ? promptSubscription('messaging')
+                  : navigation.navigate('Chat', {
                   profileId: item.profileId,
                   profileName: item.profile.name,
                   profilePhoto: item.profile.photo ?? undefined,

@@ -2,18 +2,45 @@ import { getDispatch } from '../../../../app/store/storeRef';
 import { resolveMediaUrl, toRelativeMediaUrl } from '../../../../core/api/apiClient';
 import {
   profileHttpApi,
+  type BackendFamily,
   type BackendProfileResponse,
   type BackendUpdateProfileRequest,
+  type BackendViewedPhoto,
 } from '../api/profileHttpApi';
-import type { Profile } from '../../domain/entities/Profile';
+import type { Family } from '../../domain/entities/Family';
+import type { Profile, ProfilePhoto } from '../../domain/entities/Profile';
 import type { MyProfileUpdateInput, ProfileRepository } from '../../domain/repositories/ProfileRepository';
+
+function toVisiblePhotos(photos: BackendViewedPhoto[]): ProfilePhoto[] {
+  return photos.flatMap((photo) =>
+    photo.isLocked || photo.uri === null ? [] : [{ uri: resolveMediaUrl(photo.uri), isBlurred: photo.isBlurred }]
+  );
+}
+
+function toFamily(family: BackendFamily): Family {
+  return {
+    fatherOccupation: family.fatherOccupation ?? undefined,
+    motherOccupation: family.motherOccupation ?? undefined,
+    siblingCount: family.siblingCount,
+    siblings: family.siblings.map((sibling) => ({
+      relationship: sibling.relationship,
+      maritalStatus: sibling.maritalStatus,
+      occupation: sibling.occupation ?? undefined,
+    })),
+  };
+}
 
 function toProfile(response: BackendProfileResponse): Profile {
   return {
     id: response.id,
     firstName: response.firstName,
     lastName: response.lastName,
-    photos: response.photos.map((photo) => ({ ...photo, uri: resolveMediaUrl(photo.uri) })),
+    photos: toVisiblePhotos(response.photos),
+    lockedPhotoCount: response.photos.filter((photo) => photo.isLocked).length,
+    isGold: response.isGold,
+    contactPhoneNumber: response.contactPhoneNumber,
+    showContactToConnections: response.showContactToConnections,
+    access: response.access,
     age: response.age,
     city: response.city,
     lastActiveLabel: response.lastActiveLabel,
@@ -26,16 +53,7 @@ function toProfile(response: BackendProfileResponse): Profile {
     education: response.education,
     profession: response.profession,
     residency: response.residency,
-    family: {
-      fatherOccupation: response.family.fatherOccupation ?? undefined,
-      motherOccupation: response.family.motherOccupation ?? undefined,
-      siblingCount: response.family.siblingCount,
-      siblings: response.family.siblings.map((sibling) => ({
-        relationship: sibling.relationship,
-        maritalStatus: sibling.maritalStatus,
-        occupation: sibling.occupation ?? undefined,
-      })),
-    },
+    family: response.family ? toFamily(response.family) : null,
     lifestyle: response.lifestyle,
     assets: response.assets,
     hobbies: response.hobbies,
@@ -68,6 +86,7 @@ function toUpdateRequest(input: MyProfileUpdateInput): BackendUpdateProfileReque
       : undefined,
     lifestyle: input.lifestyle,
     assets: input.assets,
+    contact: input.contact,
   };
 }
 

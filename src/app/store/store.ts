@@ -6,6 +6,7 @@ import { discoverApi } from '../../features/discover/data/api/discoverApi';
 import { discoverHttpApi } from '../../features/discover/data/api/discoverHttpApi';
 import { messagesApi } from '../../features/messages/data/api/messagesApi';
 import { messagesHttpApi } from '../../features/messages/data/api/messagesHttpApi';
+import { notificationsApi } from '../../features/notifications/data/api/notificationsApi';
 import { profileApi } from '../../features/profile/data/api/profileApi';
 import { profileHttpApi } from '../../features/profile/data/api/profileHttpApi';
 import { requestsApi } from '../../features/requests/data/api/requestsApi';
@@ -26,6 +27,8 @@ viewerChangeListener.startListening({
   effect: (_action, { dispatch }) => {
     dispatch(discoverApi.util.resetApiState());
     dispatch(discoverHttpApi.util.resetApiState());
+    // Notifications belong to the signed-in member.
+    dispatch(notificationsApi.util.resetApiState());
   },
 });
 
@@ -46,6 +49,7 @@ export const store = configureStore({
     [savedApi.reducerPath]: savedApi.reducer,
     [savedHttpApi.reducerPath]: savedHttpApi.reducer,
     [safetyApi.reducerPath]: safetyApi.reducer,
+    [notificationsApi.reducerPath]: notificationsApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(viewerChangeListener.middleware).concat(
@@ -60,7 +64,8 @@ export const store = configureStore({
       requestsHttpApi.middleware,
       savedApi.middleware,
       savedHttpApi.middleware,
-      safetyApi.middleware
+      safetyApi.middleware,
+      notificationsApi.middleware
     ),
 });
 

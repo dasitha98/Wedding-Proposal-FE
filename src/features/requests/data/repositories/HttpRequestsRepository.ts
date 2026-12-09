@@ -10,6 +10,7 @@ function toConnectionRequest(backend: BackendConnectionRequest): ConnectionReque
     profile: toProfileSummary(backend.otherParty),
     status: backend.status as ConnectionRequestStatus,
     createdAt: backend.createdAt,
+    message: backend.message,
   };
 }
 

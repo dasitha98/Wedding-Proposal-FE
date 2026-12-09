@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -10,9 +11,11 @@ interface FilterBarProps {
   activeFilterCount: number;
   onOpenFilters: () => void;
   onOpenAccount: () => void;
+  /** Extra action shown first (e.g. a notification bell). */
+  leadingAction?: ReactNode;
 }
 
-export function FilterBar({ activeFilterCount, onOpenFilters, onOpenAccount }: FilterBarProps) {
+export function FilterBar({ activeFilterCount, onOpenFilters, onOpenAccount, leadingAction }: FilterBarProps) {
   return (
     <View style={styles.container}>
       <View style={styles.brand}>
@@ -21,6 +24,7 @@ export function FilterBar({ activeFilterCount, onOpenFilters, onOpenAccount }: F
       </View>
 
       <View style={styles.actions}>
+        {leadingAction}
         <IconButton
           name="person-circle-outline"
           accessibilityLabel="Account"

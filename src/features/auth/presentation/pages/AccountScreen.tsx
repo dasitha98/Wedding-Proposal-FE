@@ -12,7 +12,7 @@ import { LanguageSelector } from '../../../../shared/components';
 import { colors, radii, spacing, typography } from '../../../../shared/theme';
 import { useMyProfile } from '../../../profile/presentation/hooks/useMyProfile';
 import { GradientButton } from '../components/GradientButton';
-import { PaymentPlansModal } from '../components/PaymentPlansModal';
+import { PaymentPlansModal } from '../../../subscription';
 import { signOut } from '../state/authSlice';
 import { useAppDispatch, useAppSelector } from '../../../../app/store/hooks';
 

@@ -27,6 +27,7 @@ export interface BackendConversationSummary {
   isLastMessageMine: boolean;
   isLastMessageRead: boolean;
   unreadCount: number;
+  isLocked: boolean;
 }
 
 export const MESSAGE_PAGE_SIZE = 30;

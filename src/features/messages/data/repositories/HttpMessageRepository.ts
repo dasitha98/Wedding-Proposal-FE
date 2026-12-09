@@ -25,6 +25,7 @@ function toConversationSummary(backend: BackendConversationSummary): Conversatio
     isLastMessageMine: backend.isLastMessageMine,
     isLastMessageRead: backend.isLastMessageRead,
     unreadCount: backend.unreadCount,
+    isLocked: backend.isLocked,
   };
 }
 

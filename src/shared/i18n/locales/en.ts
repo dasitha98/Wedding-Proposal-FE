@@ -1,5 +1,6 @@
 const en = {
   common: {
+    close: 'Close',
     ok: 'OK',
     cancel: 'Cancel',
     back: 'Back',
@@ -17,6 +18,7 @@ const en = {
     subtitle: 'You can change this anytime from your account.',
   },
   nav: {
+    notifications: 'Notifications',
     forgotPassword: 'Forgot Password',
     verifyCode: 'Verify Code',
     resetPassword: 'Reset Password',
@@ -32,6 +34,7 @@ const en = {
     saved: 'Saved',
   },
   requests: {
+    subscribeToViewResponse: 'Subscribe to view the response',
     tabsSent: 'Sent',
     tabsReceived: 'Received',
     status: {
@@ -52,6 +55,9 @@ const en = {
     errorSubtitle: 'Something went wrong. Please try again.',
   },
   messagesList: {
+    lockedPreview: 'New message · subscribe to read',
+    lockedTitle: 'Messages are a Gold feature',
+    lockedSubtitle: 'Subscribe to read and reply to {{name}}.',
     youPrefix: 'You: ',
     emptyTitle: 'No conversations yet',
     emptySubtitle: 'Connect with someone to start chatting.',
@@ -211,6 +217,12 @@ const en = {
     },
   },
   editProfile: {
+    contact: {
+      phoneLabel: 'Contact number',
+      phonePlaceholder: 'e.g. +94 77 123 4567',
+      showToConnections: 'Show my number to people I connect with',
+      hint: 'Used for SMS alerts about your requests. Never shown before you connect.',
+    },
     hero: {
       title: "Let's build your profile",
     },
@@ -345,6 +357,23 @@ const en = {
     },
   },
   profileView: {
+    contact: {
+      title: 'Contact',
+      call: 'Call {{phoneNumber}}',
+    },
+    photos: {
+      private: 'Private',
+      lockedTitle_one: '{{count}} private photo',
+      lockedTitle_other: '{{count}} private photos',
+      lockedSubscribe: 'Subscribe to Gold to see the photos this member keeps private.',
+      lockedConnect: 'Visible once you are connected.',
+    },
+    lockedDetails: {
+      title: 'Family & lifestyle',
+    },
+    errors: {
+      sendRequestTitle: 'Request not sent',
+    },
     sections: {
       basic: 'Basic',
       education: 'Education',
@@ -368,6 +397,7 @@ const en = {
       managedByGuardian: 'Managed by Guardian',
     },
     actionBar: {
+      subscribeToMessage: 'Subscribe to message',
       message: 'Message',
       sendRequest: 'Send Request',
       requestSent: 'Request Sent',
@@ -405,6 +435,69 @@ const en = {
       cigarettesAlcohol: 'Cigarettes & Alcohol',
       no: 'No',
       smokingAlcoholFormat: 'Smoking: {{smoking}}, Alcohol: {{alcohol}}',
+    },
+  },
+  subscription: {
+    promo: {
+      requestSent: 'Request sent successfully',
+      title: {
+        requestSent: 'Don’t miss their answer',
+        lockedContent: 'Unlock the full profile',
+        messaging: 'Start the conversation',
+      },
+      subtitle: {
+        requestSent: 'Go Gold to see their response and get in touch the moment they accept.',
+        lockedContent: 'Gold members see everything a connection shares.',
+        messaging: 'Gold members can read and send messages to their connections.',
+      },
+      benefits: {
+        responses: 'See responses to your requests',
+        profiles: 'Unlock full profiles and private photos',
+        contact: 'View contact details of your connections',
+        messaging: 'Message the people you connect with',
+        matchmaking: 'Get noticed first with premium matchmaking',
+      },
+      subscribeNow: 'Subscribe Now',
+      maybeLater: 'Maybe later',
+    },
+    locked: {
+      unlockCta: 'Subscribe to unlock',
+      connectionRequired: {
+        details: 'Family and lifestyle details become visible once you are connected.',
+        photos: 'Private photos become visible once you are connected.',
+        contact: 'The contact number becomes visible once you are connected.',
+        messaging: 'You can message once you are connected.',
+      },
+      notShared: {
+        details: 'This member hasn’t shared these details.',
+        photos: 'This member hasn’t shared these photos.',
+        contact: 'This member hasn’t shared a contact number.',
+        messaging: 'Messaging isn’t available.',
+      },
+      subscriptionRequired: {
+        details: { title: 'Family & lifestyle are locked', message: 'Subscribe to Gold to see family, lifestyle and assets details.' },
+        photos: { title: 'Private photos are locked', message: 'Subscribe to Gold to see private photos.' },
+        contact: { title: 'Contact number is locked', message: 'Subscribe to Gold to view the contact number of your connections.' },
+        messaging: { title: 'Messaging is locked', message: 'Subscribe to Gold to message your connections.' },
+      },
+    },
+  },
+  notifications: {
+    title: 'Notifications',
+    bell: 'Notifications',
+    bellWithCount: 'Notifications, {{count}} unread',
+    unread: 'Unread',
+    markAllRead: 'Mark all read',
+    errorTitle: 'Couldn’t load notifications',
+    tryAgain: 'Try again',
+    emptyTitle: 'You’re all caught up',
+    emptySubtitle: 'Requests, responses and profile views will show up here.',
+    types: {
+      requestReceived: { title: 'New request', body: 'You have received a new connection request.' },
+      requestAccepted: { title: 'Request accepted', body: 'Your request has been accepted. You are now connected with this profile.' },
+      requestAcceptedUnpaid: { title: 'Request accepted', body: 'Your request has been accepted. Subscribe to view the response and contact this person.' },
+      requestDeclined: { title: 'Request declined', body: 'Your request was declined.' },
+      profileViewed: { title: 'Profile viewed', body: 'Your profile was viewed by a person you sent a request to.' },
     },
   },
   enums: {

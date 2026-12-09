@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { SRI_LANKA } from '../../../discover/domain/entities/FilterOptions';
 import { colors, radii, spacing, typography } from '../../../../shared/theme';
-import { GradientButton } from './GradientButton';
+import { GradientButton } from '../../../auth/presentation/components/GradientButton';
 
 interface PaymentPlan {
   months: 1 | 2 | 3;

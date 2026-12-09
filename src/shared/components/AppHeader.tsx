@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -13,9 +13,11 @@ interface AppHeaderProps {
   title?: string;
   showBack?: boolean;
   onBack?: () => void;
+  /** Extra header control placed before the language button (e.g. a notification bell). */
+  rightAccessory?: ReactNode;
 }
 
-export function AppHeader({ title, showBack = false, onBack }: AppHeaderProps) {
+export function AppHeader({ title, showBack = false, onBack, rightAccessory }: AppHeaderProps) {
   const insets = useSafeAreaInsets();
   const [isLanguageSelectorVisible, setLanguageSelectorVisible] = useState(false);
 
@@ -53,6 +55,8 @@ export function AppHeader({ title, showBack = false, onBack }: AppHeaderProps) {
             </Text>
           )}
         </View>
+
+        {rightAccessory}
 
         <Pressable
           onPress={() => setLanguageSelectorVisible(true)}

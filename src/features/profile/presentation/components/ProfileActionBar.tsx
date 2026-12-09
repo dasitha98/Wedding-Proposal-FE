@@ -49,6 +49,8 @@ interface ProfileActionBarProps {
   isSending: boolean;
   onSendRequest: () => void;
   onMessage: () => void;
+  /** Connected, but messaging needs a subscription: the button opens the upsell instead. */
+  isMessagingLocked?: boolean;
   width?: DimensionValue;
   height?: DimensionValue;
 }
@@ -58,6 +60,7 @@ export function ProfileActionBar({
   isSending,
   onSendRequest,
   onMessage,
+  isMessagingLocked = false,
   width = '100%',
   height,
 }: ProfileActionBarProps) {
@@ -103,7 +106,7 @@ export function ProfileActionBar({
           onPressOut={handlePressOut}
           style={pressAnimatedStyle}
           accessibilityRole="button"
-          accessibilityLabel={t('profileView.actionBar.message')}
+          accessibilityLabel={isMessagingLocked ? t('profileView.actionBar.subscribeToMessage') : t('profileView.actionBar.message')}
         >
           <LinearGradient
             colors={colors.gradients.primary}
@@ -111,8 +114,10 @@ export function ProfileActionBar({
             end={{ x: 1, y: 1 }}
             style={styles.button}
           >
-            <Ionicons name="chatbubble-ellipses" size={19} color={colors.onPrimary} />
-            <Text style={styles.label}>{t('profileView.actionBar.message')}</Text>
+            <Ionicons name={isMessagingLocked ? 'lock-closed' : 'chatbubble-ellipses'} size={19} color={colors.onPrimary} />
+            <Text style={styles.label}>
+              {isMessagingLocked ? t('profileView.actionBar.subscribeToMessage') : t('profileView.actionBar.message')}
+            </Text>
           </LinearGradient>
         </AnimatedPressable>
       ) : isWaiting ? (

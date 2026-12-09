@@ -144,3 +144,11 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
 
   return result;
 };
+
+/**
+ * Whether a failure carries the backend errorCode `code`. Works for a thrown ApiRequestError
+ * and for the serialized form RTK Query stores when a queryFn throws (it keeps `code`).
+ */
+export function hasApiErrorCode(error: unknown, code: string): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === code;
+}

@@ -10,6 +10,7 @@ import { MessagesScreen, useConversations } from '../../features/messages';
 import { useProfileGate } from '../../features/profile';
 import { RequestsScreen, useReceivedRequests } from '../../features/requests';
 import { SavedScreen } from '../../features/saved';
+import { NotificationBell } from '../../features/notifications';
 import { AppHeader } from '../../shared/components';
 import { colors } from '../../shared/theme';
 
@@ -57,7 +58,10 @@ export function MainTabNavigator() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         header: ({ options }) => (
-          <AppHeader title={typeof options.title === 'string' ? options.title : undefined} />
+          <AppHeader
+            title={typeof options.title === 'string' ? options.title : undefined}
+            rightAccessory={<NotificationBell />}
+          />
         ),
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,

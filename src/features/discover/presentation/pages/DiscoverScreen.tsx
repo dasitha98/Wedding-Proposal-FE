@@ -17,6 +17,7 @@ import { DEFAULT_FILTERS } from '../../domain/entities/DiscoverFilters';
 import { ClearFiltersButton } from '../components/ClearFiltersButton';
 import { DiscoverGrid } from '../components/DiscoverGrid';
 import { FilterBar } from '../components/FilterBar';
+import { NotificationBell } from '../../../notifications';
 import { FilterModal } from '../components/FilterModal';
 import { useDiscoverFilters } from '../hooks/useDiscoverFilters';
 import { useDiscoverPagination } from '../hooks/useDiscoverPagination';
@@ -47,6 +48,7 @@ export function DiscoverScreen() {
         activeFilterCount={activeFilterCount}
         onOpenFilters={() => requireAuth(() => requireProfile(() => setFilterModalVisible(true)))}
         onOpenAccount={() => requireAuth(() => requireProfile(() => navigation.navigate('Account')))}
+        leadingAction={<NotificationBell />}
       />
 
       <View style={styles.contentArea}>

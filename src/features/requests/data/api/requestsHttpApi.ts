@@ -8,6 +8,7 @@ export interface BackendConnectionRequest {
   otherParty: BackendProfileSummary;
   status: string;
   createdAt: string;
+  message: string;
 }
 
 export const requestsHttpApi = createApi({

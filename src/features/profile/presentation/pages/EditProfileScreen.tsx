@@ -27,6 +27,7 @@ import { PhotoUploadGrid } from '../components/PhotoUploadGrid';
 import { ProfileCompletionButton } from '../components/ProfileCompletionButton';
 import {
   AutoScrollView,
+  Checkbox,
   DateOfBirthPicker,
   Dropdown,
   Section,
@@ -47,7 +48,9 @@ import {
   SRI_LANKA_DISTRICT_CITIES,
   SRI_LANKA_DISTRICTS,
 } from '../../../discover/domain/entities/FilterOptions';
-import type { Sibling } from '../../domain/entities/Family';
+import type { Assets } from '../../domain/entities/Assets';
+import type { Family, Sibling } from '../../domain/entities/Family';
+import type { Lifestyle } from '../../domain/entities/Lifestyle';
 import type { Profile, ProfilePhoto } from '../../domain/entities/Profile';
 import {
   assetsStatusOptions,
@@ -111,12 +114,23 @@ type FormState = {
   motherOccupation: string;
   siblingCount: string;
   siblings: Sibling[];
-  smoking: Profile['lifestyle']['smoking'];
-  alcohol: Profile['lifestyle']['alcohol'];
-  assetsStatus: Profile['assets']['status'];
+  smoking: Lifestyle['smoking'];
+  alcohol: Lifestyle['alcohol'];
+  assetsStatus: Assets['status'];
+  contactPhoneNumber: string;
+  showContactToConnections: boolean;
 };
 
+// Your own profile always carries these sections; the fallbacks only satisfy the types
+// (other viewers may receive them as null — see ProfileAccess).
+const EMPTY_FAMILY: Family = { siblingCount: 0, siblings: [] };
+const EMPTY_LIFESTYLE: Lifestyle = { smoking: 'preferNotToSay', alcohol: 'preferNotToSay' };
+const EMPTY_ASSETS: Assets = { status: 'preferNotToSay' };
+
 function toFormState(profile: Profile): FormState {
+  const family = profile.family ?? EMPTY_FAMILY;
+  const lifestyle = profile.lifestyle ?? EMPTY_LIFESTYLE;
+  const assets = profile.assets ?? EMPTY_ASSETS;
   return {
     firstName: profile.firstName,
     lastName: profile.lastName,
@@ -140,13 +154,15 @@ function toFormState(profile: Profile): FormState {
     city: profile.residency.city,
     district: profile.residency.district,
     country: profile.residency.country,
-    fatherOccupation: profile.family.fatherOccupation ?? '',
-    motherOccupation: profile.family.motherOccupation ?? '',
-    siblingCount: String(profile.family.siblingCount),
-    siblings: normalizeSiblings(profile.family.siblings, profile.family.siblingCount),
-    smoking: profile.lifestyle.smoking,
-    alcohol: profile.lifestyle.alcohol,
-    assetsStatus: profile.assets.status,
+    fatherOccupation: family.fatherOccupation ?? '',
+    motherOccupation: family.motherOccupation ?? '',
+    siblingCount: String(family.siblingCount),
+    siblings: normalizeSiblings(family.siblings, family.siblingCount),
+    smoking: lifestyle.smoking,
+    alcohol: lifestyle.alcohol,
+    assetsStatus: assets.status,
+    contactPhoneNumber: profile.contactPhoneNumber ?? '',
+    showContactToConnections: profile.showContactToConnections ?? true,
   };
 }
 
@@ -342,6 +358,10 @@ export function EditProfileScreen() {
         },
         assets: {
           status: form.assetsStatus,
+        },
+        contact: {
+          phoneNumber: form.contactPhoneNumber.trim(),
+          showToConnections: form.showContactToConnections,
         },
       });
 
@@ -658,6 +678,19 @@ export function EditProfileScreen() {
                   value={form.alcohol}
                   onChange={set('alcohol')}
                 />
+                <TextField
+                  label={t('editProfile.contact.phoneLabel')}
+                  placeholder={t('editProfile.contact.phonePlaceholder')}
+                  value={form.contactPhoneNumber}
+                  onChangeText={set('contactPhoneNumber')}
+                  keyboardType="phone-pad"
+                />
+                <Checkbox
+                  label={t('editProfile.contact.showToConnections')}
+                  checked={form.showContactToConnections}
+                  onToggle={() => set('showContactToConnections')(!form.showContactToConnections)}
+                />
+                <Text style={styles.photoHint}>{t('editProfile.contact.hint')}</Text>
               </Section>
             )}
 

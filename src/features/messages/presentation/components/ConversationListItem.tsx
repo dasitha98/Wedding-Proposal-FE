@@ -15,7 +15,7 @@ interface ConversationListItemProps {
 
 export function ConversationListItem({ conversation, onPress }: ConversationListItemProps) {
   const { t } = useTranslation();
-  const { profile, lastMessageText, lastMessageAt, isLastMessageMine, isLastMessageRead, unreadCount } = conversation;
+  const { profile, lastMessageText, lastMessageAt, isLastMessageMine, isLastMessageRead, unreadCount, isLocked } = conversation;
   const hasUnread = unreadCount > 0;
 
   return (
@@ -30,7 +30,8 @@ export function ConversationListItem({ conversation, onPress }: ConversationList
           {profile.name}
         </Text>
         <View style={styles.previewRow}>
-          {isLastMessageMine && (
+          {isLocked && <Ionicons name="lock-closed" size={13} color={colors.primaryDark} />}
+          {isLastMessageMine && !isLocked && (
             <Ionicons
               name={isLastMessageRead ? 'checkmark-done' : 'checkmark'}
               size={15}
@@ -39,7 +40,11 @@ export function ConversationListItem({ conversation, onPress }: ConversationList
             />
           )}
           <Text style={[styles.preview, hasUnread && styles.previewUnread]} numberOfLines={1}>
-            {isLastMessageMine ? `${t('messagesList.youPrefix')}${lastMessageText}` : lastMessageText}
+            {isLocked
+              ? t('messagesList.lockedPreview')
+              : isLastMessageMine
+                ? `${t('messagesList.youPrefix')}${lastMessageText}`
+                : lastMessageText}
           </Text>
         </View>
       </View>

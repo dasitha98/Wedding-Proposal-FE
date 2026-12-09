@@ -5,6 +5,7 @@ import type { Family } from './Family';
 import type { Lifestyle } from './Lifestyle';
 import type { ManagedBy, RelationshipStatus } from './ProfileEnums';
 import type { Profession } from './Profession';
+import type { ProfileAccess } from './ProfileAccess';
 import type { Residency } from './Residency';
 import type { Verification } from './Verification';
 
@@ -18,8 +19,17 @@ export interface Profile {
   id: string;
   firstName: string;
   lastName: string;
-  /** Up to 3 self-uploaded photos, in display order. */
+  /** Up to 3 self-uploaded photos the viewer may see, in display order. */
   photos: ProfilePhoto[];
+  /** Private photos withheld from this viewer (the backend never sends their addresses). */
+  lockedPhotoCount: number;
+  /** Paid (Gold) membership of the profile owner. */
+  isGold: boolean;
+  /** Present only when access.contact is unlocked (always, if set, on your own profile). */
+  contactPhoneNumber: string | null;
+  /** The owner's privacy setting — only known on your own profile. */
+  showContactToConnections: boolean | null;
+  access: ProfileAccess;
   age: number;
   city: string;
   lastActiveLabel: string;
@@ -33,9 +43,10 @@ export interface Profile {
   education: Education;
   profession: Profession;
   residency: Residency;
-  family: Family;
-  lifestyle: Lifestyle;
-  assets: Assets;
+  /** Restricted details: null unless access.details is unlocked. */
+  family: Family | null;
+  lifestyle: Lifestyle | null;
+  assets: Assets | null;
   hobbies: string[];
   /** Relationship-oriented interests, e.g. "Open Relationship", "Living Together" — distinct from hobbies. */
   interests: string[];

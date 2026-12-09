@@ -16,9 +16,12 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { RootStackParamList } from '../../../../app/navigation/types';
+import { hasApiErrorCode } from '../../../../core/api/apiClient';
+import { useSubscriptionPrompt } from '../../../subscription';
 import { ActionSheet, EmptyState } from '../../../../shared/components';
 import { colors, spacing, typography } from '../../../../shared/theme';
 import { BlockDialog, ReportModal } from '../../../safety';
@@ -32,6 +35,7 @@ type ChatScreenRouteProp = RouteProp<RootStackParamList, 'Chat'>;
 type ChatScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export function ChatScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<ChatScreenNavigationProp>();
   const { params } = useRoute<ChatScreenRouteProp>();
   const { profileId, profileName, profilePhoto } = params;
@@ -39,6 +43,8 @@ export function ChatScreen() {
   const conversation = useConversation(profileId);
   const { messages, isLoading, isError, error, refetch } = conversation;
   const sendMessageMutation = useSendMessage(profileId);
+  const { promptSubscription } = useSubscriptionPrompt();
+  const isSubscriptionRequired = isError && hasApiErrorCode(error, 'SUBSCRIPTION_REQUIRED');
   const listRef = useRef<FlatList<Message>>(null);
 
   const [isMenuVisible, setMenuVisible] = useState(false);
@@ -120,6 +126,14 @@ export function ChatScreen() {
           <View style={styles.centeredState}>
             <ActivityIndicator size="large" color={colors.primary} />
           </View>
+        ) : isSubscriptionRequired ? (
+          <EmptyState
+            icon="lock-closed"
+            title={t('messagesList.lockedTitle')}
+            subtitle={t('messagesList.lockedSubtitle', { name: profileName })}
+            actionLabel={t('subscription.promo.subscribeNow')}
+            onAction={() => promptSubscription('messaging')}
+          />
         ) : isError ? (
           <EmptyState
             icon="alert-circle"
@@ -167,7 +181,7 @@ export function ChatScreen() {
 
         {sendError && <Text style={styles.sendError}>{sendError}</Text>}
 
-        <ChatComposer isSending={sendMessageMutation.isPending} onSend={handleSend} />
+        {!isSubscriptionRequired && <ChatComposer isSending={sendMessageMutation.isPending} onSend={handleSend} />}
       </KeyboardAvoidingView>
 
       <ActionSheet
