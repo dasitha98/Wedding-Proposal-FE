@@ -98,6 +98,9 @@ function CheckoutContent({ onClose }: { onClose: () => void }) {
             isLoading={flow.plansLoading}
             initialPlanCode={flow.planCode}
             rejection={flow.lastRejection}
+            promotion={flow.promotion}
+            isClaiming={flow.isClaiming}
+            onClaimPromotion={() => void flow.claimPromotion()}
             onContinue={flow.choosePlan}
           />
         )}

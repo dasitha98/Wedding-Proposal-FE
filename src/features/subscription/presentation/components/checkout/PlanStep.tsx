@@ -7,7 +7,8 @@ import { useTranslation } from 'react-i18next';
 
 import { colors, radii, spacing, typography } from '../../../../../shared/theme';
 import { GradientButton } from '../../../../auth/presentation/components/GradientButton';
-import { formatMoney, type Payment, type SubscriptionPlan } from '../../../domain/entities/Payment';
+import { type ClaimablePromotion, formatMoney, type Payment, type SubscriptionPlan } from '../../../domain/entities/Payment';
+import { FreeGoldOfferCard } from '../FreeGoldOfferCard';
 
 interface PlanStepProps {
   plans: SubscriptionPlan[];
@@ -15,11 +16,24 @@ interface PlanStepProps {
   initialPlanCode: string | null;
   /** The member's last payment, when our team rejected it. */
   rejection: Payment | null;
+  /** The free-Gold offer, shown above the paid plans while the member can claim it. */
+  promotion: ClaimablePromotion | null;
+  isClaiming: boolean;
+  onClaimPromotion: () => void;
   onContinue: (planCode: string) => void;
 }
 
 /** Plan picker: one card per plan, with a per-month price so longer plans read as savings. */
-export function PlanStep({ plans, isLoading, initialPlanCode, rejection, onContinue }: PlanStepProps) {
+export function PlanStep({
+  plans,
+  isLoading,
+  initialPlanCode,
+  rejection,
+  promotion,
+  isClaiming,
+  onClaimPromotion,
+  onContinue,
+}: PlanStepProps) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(initialPlanCode);
 
@@ -38,6 +52,17 @@ export function PlanStep({ plans, isLoading, initialPlanCode, rejection, onConti
 
   return (
     <View style={styles.container}>
+      {promotion && (
+        <>
+          <FreeGoldOfferCard endsAt={promotion.endsAt} isClaiming={isClaiming} onClaim={onClaimPromotion} />
+          <View style={styles.or}>
+            <View style={styles.orLine} />
+            <Text style={styles.orText}>{t('subscription.freeOffer.orPaid')}</Text>
+            <View style={styles.orLine} />
+          </View>
+        </>
+      )}
+
       {rejection && (
         <View style={styles.rejection} accessibilityRole="alert">
           <Ionicons name="alert-circle" size={22} color={colors.danger} />
@@ -119,6 +144,21 @@ const styles = StyleSheet.create({
   },
   loader: {
     marginVertical: spacing.huge,
+  },
+  or: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginVertical: spacing.xs,
+  },
+  orLine: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.border,
+  },
+  orText: {
+    ...typography.caption,
+    color: colors.textMuted,
   },
   rejection: {
     flexDirection: 'row',

@@ -9,6 +9,8 @@ import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, wi
 
 import { GradientButton } from '../../../auth/presentation/components/GradientButton';
 import { colors, radii, spacing, typography } from '../../../../shared/theme';
+import { useGetPromotionQuery } from '../../data/api/subscriptionApi';
+import { claimable, formatOfferDate } from '../../domain/entities/Payment';
 
 /** Where the prompt was opened from — picks the headline; the benefits stay the same. */
 export type SubscriptionPromptReason = 'requestSent' | 'lockedContent' | 'messaging';
@@ -37,6 +39,7 @@ interface SubscriptionPromoModalProps {
 export function SubscriptionPromoModal({ visible, reason, onSubscribe, onClose }: SubscriptionPromoModalProps) {
   const { t } = useTranslation();
   const glow = useSharedValue(1);
+  const promotion = claimable(useGetPromotionQuery(undefined, { skip: !visible }).data);
 
   useEffect(() => {
     if (!visible) return;
@@ -86,6 +89,15 @@ export function SubscriptionPromoModal({ visible, reason, onSubscribe, onClose }
               {t(`subscription.promo.title.${reason}`)}
             </Text>
             <Text style={styles.subtitle}>{t(`subscription.promo.subtitle.${reason}`)}</Text>
+
+            {promotion && (
+              <LinearGradient colors={colors.gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.offerRibbon}>
+                <Ionicons name="gift" size={15} color={colors.onPrimary} />
+                <Text style={styles.offerRibbonText}>
+                  {t('subscription.freeOffer.ribbon', { date: formatOfferDate(promotion.endsAt) })}
+                </Text>
+              </LinearGradient>
+            )}
           </LinearGradient>
 
           <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} bounces={false}>
@@ -100,7 +112,11 @@ export function SubscriptionPromoModal({ visible, reason, onSubscribe, onClose }
           </ScrollView>
 
           <View style={styles.footer}>
-            <GradientButton label={t('subscription.promo.subscribeNow')} icon="diamond" onPress={onSubscribe} />
+            <GradientButton
+              label={promotion ? t('subscription.freeOffer.modalCta') : t('subscription.promo.subscribeNow')}
+              icon={promotion ? 'gift' : 'diamond'}
+              onPress={onSubscribe}
+            />
             <Pressable onPress={onClose} accessibilityRole="button" style={styles.laterButton} hitSlop={8}>
               <Text style={styles.laterText}>{t('subscription.promo.maybeLater')}</Text>
             </Pressable>
@@ -189,6 +205,21 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.75)',
     textAlign: 'center',
     marginTop: spacing.xs,
+  },
+  offerRibbon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs2,
+    borderRadius: radii.pill,
+  },
+  offerRibbonText: {
+    ...typography.caption,
+    fontWeight: '800',
+    color: colors.onPrimary,
+    flexShrink: 1,
   },
   body: {
     flexGrow: 0,

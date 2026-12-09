@@ -12,13 +12,15 @@ import {
   type SlipFile,
   useCancelPaymentMutation,
   useCheckoutMutation,
+  useClaimPromotionMutation,
   useGetMyPaymentsQuery,
   useGetMySubscriptionQuery,
   useGetPaymentMethodsQuery,
   useGetPlansQuery,
+  useGetPromotionQuery,
   useUploadSlipMutation,
 } from '../../data/api/subscriptionApi';
-import type { Payment, PaymentMethod } from '../../domain/entities/Payment';
+import { claimable, type Payment, type PaymentMethod } from '../../domain/entities/Payment';
 
 /**
  * plan → method → bank (transfer + upload slip) → review (waiting for our team) → success.
@@ -50,10 +52,12 @@ export function useCheckoutFlow() {
     pollingInterval: step === 'review' ? REVIEW_POLL_MS : 0,
   });
   const payments = useGetMyPaymentsQuery(undefined, { refetchOnMountOrArgChange: true });
+  const promotion = useGetPromotionQuery(undefined, { refetchOnMountOrArgChange: true });
 
   const [checkout, checkoutState] = useCheckoutMutation();
   const [uploadSlip, uploadState] = useUploadSlipMutation();
   const [cancelPayment, cancelState] = useCancelPaymentMutation();
+  const [claimPromotionMutation, claimState] = useClaimPromotionMutation();
 
   const pending = mine.data?.pendingPayment ?? null;
   const bankOption = methods.data?.find((option) => option.method === 'bankTransfer') ?? null;
@@ -165,6 +169,21 @@ export function useCheckoutFlow() {
     }
   }, [pending, cancelPayment, showError, mine]);
 
+  /** One tap: the member becomes Gold for free until the promotion ends. */
+  const claimPromotion = useCallback(async () => {
+    try {
+      await claimPromotionMutation().unwrap();
+      setSlip(null);
+      refreshMyProfile();
+      setStep('success');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : t('subscription.checkout.genericError');
+      Alert.alert(t('subscription.freeOffer.errorTitle'), message);
+      void promotion.refetch();
+      void mine.refetch();
+    }
+  }, [claimPromotionMutation, refreshMyProfile, t, promotion, mine]);
+
   const retry = useCallback(() => {
     setStep('loading');
     void mine.refetch();
@@ -180,6 +199,9 @@ export function useCheckoutFlow() {
     mine: mine.data ?? null,
     pending,
     lastRejection,
+    promotion: claimable(promotion.data),
+    claimPromotion,
+    isClaiming: claimState.isLoading,
     planCode,
     slip,
     setSlip,

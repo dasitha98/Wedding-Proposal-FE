@@ -22,7 +22,7 @@ interface BankTransferStepProps {
   onCancel: () => void;
 }
 
-/** Step 1: transfer to our account quoting the reference. Step 2: upload the slip. */
+/** Step 1: transfer to our account. Step 2: upload the slip. */
 export function BankTransferStep({
   payment,
   bankOption,
@@ -45,13 +45,10 @@ export function BankTransferStep({
           {amount}
         </Text>
         <Text style={styles.amountPlan}>{t('subscription.checkout.goldPlan', { count: payment.months })}</Text>
-        <View style={styles.referenceBox}>
-          <CopyRow label={t('subscription.checkout.reference')} value={payment.orderReference} emphasize tone="light" />
-        </View>
       </LinearGradient>
 
       <StepHeading number={1} title={t('subscription.checkout.bank.transferTitle')} />
-      <Text style={styles.body}>{t('subscription.checkout.bank.transferBody', { reference: payment.orderReference })}</Text>
+      <Text style={styles.body}>{t('subscription.checkout.bank.transferBody')}</Text>
 
       <LinearGradient colors={['#1E1E1E', '#000000']} style={styles.accountCard}>
         <View style={styles.accountHeader}>
@@ -145,13 +142,6 @@ const styles = StyleSheet.create({
   amountPlan: {
     ...typography.bodyStrong,
     color: 'rgba(0,0,0,0.7)',
-  },
-  referenceBox: {
-    alignSelf: 'stretch',
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.md,
-    backgroundColor: 'rgba(255,255,255,0.65)',
   },
   stepHeading: {
     flexDirection: 'row',

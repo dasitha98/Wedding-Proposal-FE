@@ -101,11 +101,8 @@ export function ReviewStep({ payment, isRefreshing, onRefresh, onReplaceSlip, on
           </View>
         )}
         <View style={styles.receiptText}>
-          <Text style={styles.receiptLabel}>{t('subscription.checkout.reference')}</Text>
-          <Text style={styles.receiptValue}>{payment.orderReference}</Text>
-          <Text style={styles.receiptMeta}>
-            {formatMoney(payment.amount, payment.currency)} · {t('subscription.checkout.goldPlan', { count: payment.months })}
-          </Text>
+          <Text style={styles.receiptValue}>{formatMoney(payment.amount, payment.currency)}</Text>
+          <Text style={styles.receiptMeta}>{t('subscription.checkout.goldPlan', { count: payment.months })}</Text>
         </View>
       </View>
 
@@ -233,14 +230,9 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 1,
   },
-  receiptLabel: {
-    ...typography.caption,
-    color: colors.textMuted,
-  },
   receiptValue: {
     fontSize: 17,
     fontWeight: '800',
-    letterSpacing: 1,
     color: colors.text,
   },
   receiptMeta: {
