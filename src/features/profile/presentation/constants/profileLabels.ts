@@ -1,5 +1,5 @@
-import type { TFunction } from "i18next";
 
+import type { TFunction } from "i18next";
 import type { BasicInfo } from "../../domain/entities/BasicInfo";
 import type { Education } from "../../domain/entities/Education";
 import type {
